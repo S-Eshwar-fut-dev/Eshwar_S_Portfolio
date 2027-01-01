@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Arrow } from "./App";
 import { inlineVideos } from "./data.mjs";
 import { InlineVideo } from "./Work";
+
 const videos = inlineVideos as Partial<
   Record<"finsmart" | "rescue", { src: string; poster: string; label: string }>
 >;
@@ -19,7 +20,12 @@ export function Recognition() {
             <em>Top 10</em>
           </h2>
           <p>
-            I led the architecture and development of Vista Honeypot in Node.js and GPT-4o-mini—a stateful, four-phase conversational escalation engine with scam-intent classification, 5-category intelligence extraction, three-attempt exponential backoff, and deterministic JSON fallbacks to keep GUVI evaluation reports schema-compliant during API failures.
+            I led the architecture and development of Vista Honeypot in Node.js
+            and GPT-4o-mini—a stateful, four-phase conversational escalation
+            engine with scam-intent classification, 5-category intelligence
+            extraction, three-attempt retries (1s and 2s delays), and
+            deterministic JSON fallbacks to keep GUVI evaluation reports
+            schema-compliant during API failures.
           </p>
           <a className="pill" href="/work/vista/">
             Inside Vista <Arrow />
@@ -68,7 +74,10 @@ export function Recognition() {
                 to the final ten.
               </h3>
               <p>
-                15,000+ teams and 40,000+ builders entered. At the finale, we proved a live conversation could extract 5 intelligence categories, deduplicate session data, and submit structured JSON reports to the GUVI evaluation endpoint.
+                15,000+ teams and 40,000+ builders entered. At the finale, we
+                proved a live conversation could extract 5 intelligence
+                categories, deduplicate session data, and submit structured JSON
+                reports to the GUVI evaluation endpoint.
               </p>
               <div className="funnel">
                 {[150, 20, 10].map((n, i) => (
@@ -113,12 +122,16 @@ export function Recognition() {
           <div className="bny">
             <div>
               <div className="eyebrow">
-                Shaastra · IIT Madras · January 2026
+                Shaastra · IIT Madras · January 3, 2026
               </div>
               <h3>Second runner-up</h3>
-              <h4>Bank of New York Mellon Service Design Jam</h4>
+              <h4>Bank of New York Mellon Service Design Jam </h4>
               <p>
-                I led Team HASTA LA VISTA in designing an AI-powered finance tracker grounded in user personas, occupation context, and long-term goals—placing 2nd Runner-Up (Top 3) out of 600+ registered teams nationally.
+                As Team Lead for Team HASTA LA VISTA, I guided problem
+                discovery, user research framing, and rapid prototyping for an
+                AI-powered personal finance tracker tailored to user personas,
+                occupational context, and long-term financial goals—placing
+                Second Runner-Up (Top 3) at Shaastra 2026, IIT Madras.
               </p>
             </div>
             <figure>
@@ -164,7 +177,7 @@ const layers = [
     desc: "A send action becomes a local message before the service confirms it.",
     tools: [
       ["React", "Eoncord", "Message components and presence views"],
-      ["Next.js", "RouteZero", "Dashboard and API proxies"],
+      ["Next.js", "Green Pulse / Route_Zero", "Dashboard and API proxies"],
       ["Zustand", "Eoncord", "Shared chat state"],
       ["TypeScript", "Eoncord", "Typed service boundaries"],
       ["JavaScript", "Vista", "Conversation logic"],
@@ -207,7 +220,11 @@ const layers = [
     title: "Inference",
     desc: "Retrieved context informs the model. A separate reporting layer checks its output.",
     tools: [
-      ["RAG", "RouteZero", "Ground answers in policies"],
+      [
+        "RAG",
+        "Green Pulse / Eon",
+        "SEAI grant grounding in prototype; local retrieval in Eon",
+      ],
       ["Vector embeddings", "Project Eon", "Retrieve similar passages"],
       ["Ollama", "In progress", "Jarvis local inference"],
       ["XGBoost", "Sigma", "Classify transactions"],
@@ -218,7 +235,11 @@ const layers = [
     title: "Infrastructure",
     desc: "Containers make the stream processor reproducible. Scheduling and scaling are a separate concern.",
     tools: [
-      ["Docker", "RouteZero", "Package Pathway"],
+      [
+        "Docker",
+        "Route_Zero",
+        "Pathway container config (main_pipeline.py uncommitted)",
+      ],
       ["Kubernetes", "Planned", "Eoncord service orchestration"],
       ["AWS", "Practice", "Cloud deployments"],
       ["EKS", "Study", "Managed clusters"],
@@ -345,10 +366,16 @@ const chronology = [
     "450+ solved",
   ],
   [
-    "Nov 2024 – Feb 2025",
-    "Student Lead · CIT",
-    "I led ten developers replacing spreadsheet course changes with digital approvals. I designed four PostgreSQL databases, with row-level security across five user roles.",
-    "56 tables",
+    "2024 – 2025",
+    "Professional Certifications",
+    "Earned Salesforce Certified Agentforce Specialist, NPTEL Ethical Hacking, and freeCodeCamp Responsive Web Design certifications, expanding my expertise across agentic AI, cybersecurity, and frontend engineering.",
+    "3 credentials",
+  ],
+  [
+    "Sep – Dec 2024",
+    "Virtual Internships · Google & Cisco",
+    "Completed AICTE's Google for Developers virtual internships in AI/ML and Android Development, alongside Cisco's Networking Virtual Internship, developing cross-domain technical expertise.",
+    "3 programs",
   ],
   [
     "Jun – Sep 2024",

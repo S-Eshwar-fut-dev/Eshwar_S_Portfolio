@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+
 function useStep(end: number, delay = 600) {
   const [step, set] = useState(end);
   useEffect(() => {
@@ -443,7 +444,8 @@ export function Fleet() {
   return (
     <>
       <div className="cap">
-        Fleet map · Synthetic <b>{high ? "High emissions" : "Within limit"}</b>
+        Community twin · Synthetic{" "}
+        <b>{high ? "High emissions" : "Within limit"}</b>
       </div>
       <svg
         className="graph"
@@ -489,8 +491,8 @@ export function Fleet() {
       </div>
       <p>
         Why this status? The selected window averages {average.toFixed(1)} kg
-        CO₂ per sample against a 20 kg demo limit. RouteZero retrieves policy
-        context for questions like this.
+        CO₂ per sample against a 20 kg demo limit. Green Pulse uses
+        deterministic calculators and demo data in the live prototype.
       </p>
     </>
   );

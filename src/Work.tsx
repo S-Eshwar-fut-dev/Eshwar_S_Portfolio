@@ -1,7 +1,8 @@
 import { useRef, useState } from "react";
-import { projects, me, inlineVideos, projectImages } from "./data.mjs";
-import { demos } from "./Demos";
 import { Arrow } from "./App";
+import { demos } from "./Demos";
+import { inlineVideos, me, projectImages, projects } from "./data.mjs";
+
 const highlights = [
   [
     "National Top 10",
@@ -24,8 +25,8 @@ const highlights = [
     "I paired retrieval with Llama 3.2. The next iteration, Jarvis, explores local voice control with Ollama.",
   ],
   [
-    "Streaming analytics",
-    "I built a map and alert dashboard with two rolling windows and policy-grounded answers.",
+    "Conceptual prototype · demo data",
+    "I built an interactive 3D community energy twin that models retrofits, shared solar storage, and fairness-weighted savings across an 8-home street.",
   ],
 ];
 const designs = [
@@ -48,7 +49,7 @@ const designs = [
       "Model",
       "Phase and history",
       "Proposed reply",
-      "Try at most three times with exponential backoff.",
+      "Try at most three times with 1s and 2s delays (linear backoff).",
     ],
     [
       "Reporter",
@@ -170,31 +171,31 @@ const designs = [
     ],
   ],
   [
-    "The short window makes spikes visible. The longer view is steadier but reacts late. A simulated source makes the dashboard testable without a live fleet.",
-    "Exercise late telemetry and expose the age of the last confirmed reading.",
+    "The prototype uses deterministic calculators and demo data so every bill, carbon, and credit figure can be inspected without live smart-meter hardware. Real utility adoption still needs DSO market access, consent flows, and independent bias auditing.",
+    "Run an SEAI-backed pilot with a real energy community, connect live smart-meter and DSO market feeds, and complete an independent bias audit.",
     [
-      "Pathway",
-      "Telemetry",
-      "Stream events",
-      "Use the demo pipeline for offline testing.",
+      "Ingest & diagnose",
+      "8-home street demo data",
+      "Heat-loss & energy-poverty map",
+      "Flags 3 energy-poor homes (including BER F) unable to retrofit solo.",
     ],
     [
-      "Windows",
-      "Timestamped events",
-      "5 and 30 minute trends",
-      "Compare short spikes with the baseline.",
+      "Home Lab simulator",
+      "Device & upgrade toggles",
+      "Bill, carbon & self-sufficiency",
+      "Deterministic €/kWh calculators show trade-offs before committing.",
     ],
     [
-      "Dashboard",
-      "FastAPI data",
-      "Map and alerts",
-      "A missing sample should not imply zero emissions.",
+      "Collective optimiser",
+      "Street needs & SEAI grants",
+      "Equity-weighted retrofit plan",
+      "Applies whole-life carbon caps to prevent over-retrofit.",
     ],
     [
-      "Retrieval",
-      "Policy and fleet context",
-      "Gemini answer",
-      "Check that the response is grounded in the selected fleet.",
+      "Street VPP & ledger",
+      "Rooftop solar & 40 kWh hub",
+      "P2P sharing & credit priority",
+      "Demo-only market dispatch; live smart meters and DSO feeds are next.",
     ],
   ],
 ] as const;
@@ -295,13 +296,7 @@ function DemoVideo({
           </button>
         </div>
         {/* biome-ignore lint/a11y/useMediaCaption: captions track is supplied alongside each demo video once uploaded */}
-        <video
-          ref={media}
-          controls
-          preload="none"
-          playsInline
-          poster={poster}
-        >
+        <video ref={media} controls preload="none" playsInline poster={poster}>
           <source src={video} type="video/mp4" />
           Your browser does not support video playback.
         </video>
@@ -334,7 +329,7 @@ function VistaDiagram() {
         <div className="vistaNode">
           <strong>3. Model</strong>
           <span>Phase &amp; history → Proposed reply</span>
-          <small>Up to 3 retries · exponential backoff</small>
+          <small>Up to 3 attempts · 1s / 2s delays</small>
         </div>
         <svg className="vistaArrow" viewBox="0 0 28 24" aria-hidden="true">
           <path d="M2 12h22M17 5l7 7-7 7" />

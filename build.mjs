@@ -1,9 +1,9 @@
-import { build } from "vite";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { build } from "vite";
 import { me, projects } from "./src/data.mjs";
+
 const base = new URL(
-  process.env.SITE_URL ||
-    "https://eshwar-s-systems.goofywoodpecker1024.chatgpt.site",
+  process.env.SITE_URL || "https://eshwar-s-portfolio.vercel.app",
 ).origin;
 await build({
   build: {

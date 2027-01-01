@@ -18,7 +18,7 @@ export const projects = [
     decision:
       "I kept the conversation state separate from the model response. A four-phase engine classifies intent and carries evidence forward across turns. The reporting layer deduplicates five categories of indicators and validates the JSON before submission.",
     result:
-      "National Top 10 at the India AI Impact Summit Buildathon 2026. The agent uses three attempts with exponential backoff and a deterministic fallback when parsing fails.",
+      "National Top 10 at the India AI Impact Summit Buildathon 2026. The agent uses three attempts (1s and 2s delays, linear backoff in code) and a deterministic fallback when parsing fails.",
     stack: "Node.js · GPT-4o-mini · REST · JSON",
   },
   {
@@ -32,7 +32,7 @@ export const projects = [
     decision:
       "I used precision–recall area to guide 50 Optuna trials. The experiments combined XGBoost with transaction velocity, geographic anomalies and Node2Vec graph features. SHAP helps explain which signals pushed a score higher.",
     result:
-      "Experimental evaluation on 284,807 transactions. PR-AUC 0.8353 · ROC-AUC 0.9897 · Precision 0.8837 · Recall 0.7170 · F1 0.7917. These are offline results from the Visa hackathon project.",
+      "Reported offline experimental evaluation on 284,807 transactions (492 fraud): PR-AUC 0.8353 · ROC-AUC 0.9897 · Precision 0.8837 · Recall 0.7170 · F1 0.7917. Dataset and trained model artifacts are git-ignored; results reflect the Visa hackathon project rather than live production traffic.",
     stack: "Python · XGBoost · Optuna · Node2Vec · SHAP",
   },
   {
@@ -79,18 +79,19 @@ export const projects = [
   },
   {
     slug: "routezero",
-    title: "RouteZero",
-    area: "Streaming data",
+    title: "Green Pulse",
+    area: "Community energy",
     repo: "Route_Zero",
     demo: "https://greenpulse-rho.vercel.app/",
-    summary: "Reading fleet emissions across two time scales.",
+    summary: "Decarbonising the street as one shared community energy twin.",
     problem:
-      "A short spike can disappear inside a fleet-wide average. Operators also need a way to relate changes on the map to policy documents.",
+      "Solo retrofits leave renters and energy-poor households behind. On the sample 8-home Camden Row street (5 owners, 3 renters), 3 homes are flagged energy-poor—including No.26 (BER F)—and cannot retrofit alone.",
     decision:
-      "I connected a Leaflet dashboard to FastAPI through Next.js proxies. A Dockerized Pathway pipeline computes five-minute and thirty-minute trends. Gemini retrieves fleet data and policy passages for natural-language questions.",
+      "Designed an 8-act interactive 3D community energy twin with a Home Lab what-if simulator (insulation, heat pump, solar PV, battery, EV charger), an equity-weighted collective optimiser (group-buy savings, SEAI grant stacking, whole-life carbon cap), and a simulated street VPP orchestrator dashboard with a 24-hour energy balance, flexibility market curve, and credit ledger.",
     result:
-      "The dashboard includes alerts, emissions charts and a local simulation path that can run without live telemetry.",
-    stack: "Next.js · TypeScript · Docker · FastAPI · Pathway · Gemini",
+      "Live conceptual prototype at greenpulse-rho.vercel.app using deterministic €/kWh calculators and demo data (8 homes, 140k data points, shared 40 kWh battery hub, 22% group-buy discount, €61k stacked SEAI grants in the model). Not yet wired to live smart meters or DSO markets; next steps are an SEAI-backed pilot, live meter/market integration, and an independent bias audit.",
+    stack:
+      "Interactive 3D twin · Deterministic calculators · Multi-agent simulation · Community dashboard",
   },
 ];
 
@@ -127,7 +128,7 @@ export const projectImages = {
   routezero: [
     {
       src: "/projects/routezero-greenpulse.jpg",
-      alt: "GreenPulse 3D street energy view showing connected houses and an agentic AI panel",
+      alt: "Green Pulse 3D community energy twin showing connected homes and the Horizon summary panel",
     },
   ],
 };
