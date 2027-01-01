@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { me, projects } from "./data.mjs";
 import { Portfolio, Study } from "./Work";
 import { Career, Lab, Recognition } from "./Chapters";
+import { RetryNote } from "./RetryNote";
 const links = [
   ["Work", "work"],
   ["Recognition", "recognition"],
@@ -211,6 +212,10 @@ function Hero() {
           <i />
           Available for work
         </div>
+        <p className="heroRole">
+          Final-year B.Tech IT · Graduating April 2027 · Seeking Full-Stack /
+          Backend Engineer roles
+        </p>
         <h1>ESHWAR S</h1>
         <div className="position">
           Full-Stack Engineer <b>/</b> Distributed Systems <b>/</b> Applied AI
@@ -374,6 +379,8 @@ export default function App({ path }: { path: string }) {
           </>
         ) : idx >= 0 ? (
           <Study index={idx} />
+        ) : path === "/writing/what-happens-on-the-retry/" ? (
+          <RetryNote />
         ) : (
           <section className="wrap pad">
             <h1>404 · Signal lost</h1>

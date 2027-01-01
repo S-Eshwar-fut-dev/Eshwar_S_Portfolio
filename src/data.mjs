@@ -93,3 +93,41 @@ export const projects = [
     stack: "Next.js · TypeScript · Docker · FastAPI · Pathway · Gemini",
   },
 ];
+
+/**
+ * Optional inline demo videos. Add entries only once compressed MP4s and
+ * poster images are placed in public/demos/ (never link untrimmed originals).
+ * Expected shapes:
+ *   finsmart: { src: "/demos/finsmart.mp4", poster: "/demos/finsmart-poster.jpg", label: "FinSmart AI Advisor demo" }
+ *   rescue:   { src: "/demos/rescue.mp4",   poster: "/demos/rescue-poster.jpg",   label: "RescueLoop demo" }
+ */
+export const inlineVideos = {};
+
+export const projectImages = {
+  rescue: [
+    {
+      src: "/projects/rescueloop-chat.png",
+      alt: "RescueLoop delivery assistant chat confirming a morning reattempt",
+    },
+    {
+      src: "/projects/rescueloop-ops.png",
+      alt: "RescueLoop recovery command center showing 1450 NDR shipments",
+    },
+  ],
+  eoncord: [
+    {
+      src: "/projects/eoncord-login.png",
+      alt: "Eoncord sign-in screen showing email, masked password, and Google and GitHub buttons",
+    },
+    {
+      src: "/projects/eoncord-chat.png",
+      alt: "Eoncord chat interface showing channels, status selector, messages, and member list",
+    },
+  ],
+  routezero: [
+    {
+      src: "/projects/routezero-greenpulse.jpg",
+      alt: "GreenPulse 3D street energy view showing connected houses and an agentic AI panel",
+    },
+  ],
+};

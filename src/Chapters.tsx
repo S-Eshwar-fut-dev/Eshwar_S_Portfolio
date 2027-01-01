@@ -1,14 +1,14 @@
 import { useState, useEffect } from "react";
 import { Arrow } from "./App";
+import { inlineVideos } from "./data.mjs";
+import { InlineVideo } from "./Work";
+const videos = inlineVideos as Partial<
+  Record<"finsmart" | "rescue", { src: string; poster: string; label: string }>
+>;
 export function Recognition() {
   return (
     <section id="recognition">
       <div className="national">
-        <img
-          loading="lazy"
-          src="/delhi.webp"
-          alt="Our team outside Bharat Mandapam in New Delhi"
-        />
         <div className="wrap">
           <div className="eyebrow">
             India AI Impact Summit Buildathon · 2026
@@ -24,6 +24,26 @@ export function Recognition() {
           <a className="pill" href="/work/vista/">
             Inside Vista <Arrow />
           </a>
+        </div>
+        <div className="nationalCollage">
+          <img
+            className="collageFinalists"
+            loading="lazy"
+            src="/gallery/buildathon-finalists.jpg"
+            alt="India AI Impact Buildathon finalists shown on stage"
+          />
+          <img
+            className="collageFlags"
+            loading="lazy"
+            src="/gallery/summit-flags.jpg"
+            alt="Eshwar standing in front of flags and the India AI Impact Summit 2026 sign"
+          />
+          <img
+            className="collageTeam"
+            loading="lazy"
+            src="/delhi.webp"
+            alt="Our team outside Bharat Mandapam in New Delhi"
+          />
         </div>
       </div>
       <div className="paper">
@@ -110,6 +130,14 @@ export function Recognition() {
               <figcaption>HASTA LA VISTA · Chennai</figcaption>
             </figure>
           </div>
+          {videos.finsmart && (
+            <InlineVideo
+              src={videos.finsmart.src}
+              poster={videos.finsmart.poster}
+              label={videos.finsmart.label}
+              paper
+            />
+          )}
           <div className="extras">
             <a href="/work/sigma/">
               <strong>
@@ -353,11 +381,24 @@ export function Career() {
             on the <em>retry?</em>
           </h2>
           <figure>
-            <img
-              loading="lazy"
-              alt="Eshwar at India Gate at night"
-              src="/portrait.webp"
-            />
+            <div className="aboutFrame aboutSplit">
+              <div className="aboutPane">
+                <img
+                  className="aboutLeft"
+                  loading="lazy"
+                  alt="Eshwar at India Gate at night"
+                  src="/portrait.webp"
+                />
+              </div>
+              <div className="aboutPane">
+                <img
+                  className="aboutRight"
+                  loading="lazy"
+                  src="/gallery/bharat-mandapam.jpg"
+                  alt="Eshwar standing outside Bharat Mandapam"
+                />
+              </div>
+            </div>
             <figcaption>Off the clock · New Delhi</figcaption>
           </figure>
           <div>

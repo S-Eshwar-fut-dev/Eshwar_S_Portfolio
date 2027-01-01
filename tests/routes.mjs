@@ -4,6 +4,7 @@ import { projects } from "../src/data.mjs";
 const paths = [
   "/",
   ...projects.map((p) => "/work/" + p.slug + "/"),
+  "/writing/what-happens-on-the-retry/",
   "/404.html",
 ];
 for (const path of paths) {

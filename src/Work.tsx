@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { projects, me } from "./data.mjs";
+import { useRef, useState } from "react";
+import { projects, me, inlineVideos, projectImages } from "./data.mjs";
 import { demos } from "./Demos";
 import { Arrow } from "./App";
 const highlights = [
@@ -198,14 +198,167 @@ const designs = [
     ],
   ],
 ] as const;
+type ProjectEntry = (typeof projects)[number] & {
+  video?: string;
+  poster?: string;
+};
+type InlineVideoEntry = { src: string; poster: string; label: string };
+const videos = inlineVideos as Partial<
+  Record<"finsmart" | "rescue", InlineVideoEntry>
+>;
+const galleries = projectImages as Record<
+  string,
+  Array<{ src: string; alt: string }>
+>;
+export function InlineVideo({
+  src,
+  poster,
+  label,
+  paper = false,
+}: InlineVideoEntry & { paper?: boolean }) {
+  return (
+    <figure className={`inlineDemo${paper ? " onPaper" : ""}`}>
+      {/* biome-ignore lint/a11y/useMediaCaption: captions track added once trimmed recordings are supplied */}
+      <video
+        controls
+        preload="none"
+        playsInline
+        poster={poster}
+        aria-label={label}
+      >
+        <source src={src} type="video/mp4" />
+        Your browser does not support video playback.
+      </video>
+    </figure>
+  );
+}
+function ProjectGallery({ slug }: { slug: string }) {
+  const items = galleries[slug];
+  if (!items?.length) return null;
+  return (
+    <div
+      className={`projectGallery ${slug}${items.length === 1 ? " single" : ""}`}
+    >
+      {items.map((item) => (
+        <figure key={item.src}>
+          <img loading="lazy" src={item.src} alt={item.alt} />
+        </figure>
+      ))}
+    </div>
+  );
+}
+function DemoVideo({
+  title,
+  video,
+  poster,
+}: {
+  title: string;
+  video: string;
+  poster?: string;
+}) {
+  const dlg = useRef<HTMLDialogElement>(null),
+    media = useRef<HTMLVideoElement>(null);
+  function stop() {
+    media.current?.pause();
+  }
+  return (
+    <>
+      <button
+        type="button"
+        className="demoTrigger"
+        onClick={() => dlg.current?.showModal()}
+      >
+        Watch demo
+      </button>
+      <dialog
+        ref={dlg}
+        className="videoModal"
+        aria-label={`${title} demo recording`}
+        onClose={stop}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") stop();
+        }}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) dlg.current?.close();
+        }}
+      >
+        <div className="videoBar">
+          <strong>{title} · Demo</strong>
+          <button
+            type="button"
+            onClick={() => {
+              stop();
+              dlg.current?.close();
+            }}
+          >
+            Close ×
+          </button>
+        </div>
+        {/* biome-ignore lint/a11y/useMediaCaption: captions track is supplied alongside each demo video once uploaded */}
+        <video
+          ref={media}
+          controls
+          preload="none"
+          playsInline
+          poster={poster}
+        >
+          <source src={video} type="video/mp4" />
+          Your browser does not support video playback.
+        </video>
+      </dialog>
+    </>
+  );
+}
+function VistaDiagram() {
+  return (
+    <section
+      className="vistaDiagram"
+      aria-label="Vista Honeypot architecture diagram"
+    >
+      <div className="eyebrow">Request flow · 4 stages</div>
+      <div className="vistaFlow">
+        <div className="vistaNode">
+          <strong>1. Classifier</strong>
+          <span>Incoming turn → Scam intent</span>
+        </div>
+        <svg className="vistaArrow" viewBox="0 0 28 24" aria-hidden="true">
+          <path d="M2 12h22M17 5l7 7-7 7" />
+        </svg>
+        <div className="vistaNode">
+          <strong>2. Session store</strong>
+          <span>Turn &amp; intent → Phase &amp; indicators</span>
+        </div>
+        <svg className="vistaArrow" viewBox="0 0 28 24" aria-hidden="true">
+          <path d="M2 12h22M17 5l7 7-7 7" />
+        </svg>
+        <div className="vistaNode">
+          <strong>3. Model</strong>
+          <span>Phase &amp; history → Proposed reply</span>
+          <small>Up to 3 retries · exponential backoff</small>
+        </div>
+        <svg className="vistaArrow" viewBox="0 0 28 24" aria-hidden="true">
+          <path d="M2 12h22M17 5l7 7-7 7" />
+        </svg>
+        <div className="vistaNode">
+          <strong>4. Reporter</strong>
+          <span>Known indicators → Deduplicated JSON</span>
+          <small>Deterministic fallback on malformed output</small>
+        </div>
+      </div>
+    </section>
+  );
+}
 function Links({ index, detail = false }: { index: number; detail?: boolean }) {
-  const p = projects[index];
+  const p = projects[index] as ProjectEntry;
   return (
     <div className="actions">
       {!detail && (
         <a className="pill" href={`/work/${p.slug}/`}>
           Case study <Arrow />
         </a>
+      )}
+      {p.video && p.slug !== "rescue" && (
+        <DemoVideo title={p.title} video={p.video} poster={p.poster} />
       )}
       {p.repo && <a href={`${me.github}/${p.repo}`}>GitHub ↗</a>}
       {p.demo && <a href={p.demo}>Demo ↗</a>}
@@ -243,18 +396,31 @@ export function Portfolio() {
             <Links index={i} />
           </div>
           <Panel index={i} />
+          {p.slug === "rescue" && videos.rescue && (
+            <InlineVideo {...videos.rescue} />
+          )}
+          <ProjectGallery slug={p.slug} />
         </article>
       ))}
-      <div className="minor">
-        {projects.slice(4).map((p, i) => (
+      <div className="minor minorSingle">
+        {projects.slice(4, 5).map((p) => (
           <article key={p.slug}>
             <h3>{p.title}</h3>
-            <p>{highlights[i + 4][1]}</p>
-            <Links index={i + 4} />
-            <Panel index={i + 4} />
+            <p>{highlights[4][1]}</p>
+            <Links index={4} />
+            <Panel index={4} />
           </article>
         ))}
       </div>
+      <article className={`feature ${projects[5].slug}`}>
+        <div>
+          <h3>{projects[5].title}</h3>
+          <p>{highlights[5][1]}</p>
+          <Links index={5} />
+        </div>
+        <Panel index={5} />
+        <ProjectGallery slug={projects[5].slug} />
+      </article>
     </section>
   );
 }
@@ -277,6 +443,10 @@ export function Study({ index }: { index: number }) {
           <Links index={index} detail />
         </div>
         <Panel index={index} />
+        {p.slug === "rescue" && videos.rescue && (
+          <InlineVideo {...videos.rescue} />
+        )}
+        <ProjectGallery slug={p.slug} />
       </div>
       <div className="pair">
         <article>
@@ -292,6 +462,7 @@ export function Study({ index }: { index: number }) {
       <div className="architecture">
         <h2>System architecture</h2>
         <p>{p.decision}</p>
+        {p.slug === "vista" && <VistaDiagram />}
         <div className="stages">
           {nodes.map(([title], i) => (
             <button
@@ -335,6 +506,14 @@ export function Study({ index }: { index: number }) {
       <div className="outcome">
         <h2>Outcome</h2>
         <p>{p.result}</p>
+        {p.slug === "rescue" && (
+          <a
+            className="retryNoteLink"
+            href="/writing/what-happens-on-the-retry/"
+          >
+            Read: What happens on the retry? <Arrow />
+          </a>
+        )}
         {index === 1 && (
           <div className="scores">
             {[

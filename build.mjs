@@ -28,18 +28,24 @@ await build({
 const routes = [
   "/",
   ...projects.map((p) => "/work/" + p.slug + "/"),
+  "/writing/what-happens-on-the-retry/",
   "/404.html",
 ];
 for (const path of routes) {
   const project = projects.find((p) => path === "/work/" + p.slug + "/");
+  const isRetryNote = path === "/writing/what-happens-on-the-retry/";
   const title = project
     ? project.title + " — Eshwar S"
-    : path === "/"
-      ? "Eshwar S — Full-Stack Engineer · Distributed Systems & Applied AI"
-      : "Signal lost — Eshwar S";
+    : isRetryNote
+      ? "What happens on the retry? — Eshwar S"
+      : path === "/"
+        ? "Eshwar S — Full-Stack Engineer · Distributed Systems & Applied AI"
+        : "Signal lost — Eshwar S";
   const description =
     project?.summary ||
-    "Engineering portfolio of Eshwar S, National Top 10 at the India AI Impact Summit Buildathon. Explore interactive systems, projects and engineering experiments.";
+    (isRetryNote
+      ? "How RescueLoop uses idempotency keys, read-back verification, and an encrypted SQLite outbox to reconcile uncertain carrier writes after timeouts."
+      : "Engineering portfolio of Eshwar S, National Top 10 at the India AI Impact Summit Buildathon. Explore interactive systems, projects and engineering experiments.");
   const url = base + path;
   const author = {
     "@type": "Person",
@@ -59,7 +65,15 @@ for (const path of routes) {
           ? me.github + "/" + project.repo
           : undefined,
       }
-    : author;
+    : isRetryNote
+      ? {
+          "@type": "TechArticle",
+          headline: "What happens on the retry?",
+          description,
+          author,
+          url,
+        }
+      : author;
   const name = "dist" + path + (path.endsWith("/") ? "index.html" : "");
   mkdirSync(name.slice(0, name.lastIndexOf("/")), { recursive: true });
   writeFileSync(
