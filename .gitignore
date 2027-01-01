@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.env
+previews/
+.DS_Store
+.ssr/
