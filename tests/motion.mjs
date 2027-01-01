@@ -1,5 +1,6 @@
-import { chromium } from "playwright";
 import { existsSync, mkdirSync } from "node:fs";
+import { chromium } from "playwright";
+
 mkdirSync("previews", { recursive: true });
 const b = await chromium.launch({
   executablePath: process.env.CHROME,
@@ -15,7 +16,9 @@ await p.route("https://build.test/**", (r) => {
   if (path.endsWith("/")) path += "index.html";
   return existsSync(path) ? r.fulfill({ path }) : r.fulfill({ status: 404 });
 });
+
 import assert from "node:assert/strict";
+
 try {
   await p.setViewportSize({ width: 960, height: 720 });
   await p.goto("https://build.test/");

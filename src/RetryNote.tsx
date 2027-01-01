@@ -1,5 +1,5 @@
-import { projects, me } from "./data.mjs";
 import { Arrow } from "./App";
+import { me, projects } from "./data.mjs";
 
 const rescue = projects.find((p) => p.slug === "rescue");
 
@@ -85,9 +85,7 @@ export function RetryNote() {
           <a className="pill" href="/work/rescue/">
             RescueLoop case study <Arrow />
           </a>
-          {rescue?.repo && (
-            <a href={`${me.github}/${rescue.repo}`}>GitHub ↗</a>
-          )}
+          {rescue?.repo && <a href={`${me.github}/${rescue.repo}`}>GitHub ↗</a>}
           {rescue?.demo && <a href={rescue.demo}>Demo ↗</a>}
         </div>
       </div>

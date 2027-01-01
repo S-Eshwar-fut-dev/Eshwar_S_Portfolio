@@ -1,5 +1,6 @@
-import { chromium } from "playwright";
 import { existsSync, mkdirSync } from "node:fs";
+import { chromium } from "playwright";
+
 mkdirSync("previews", { recursive: true });
 const b = await chromium.launch({
   executablePath: process.env.CHROME,

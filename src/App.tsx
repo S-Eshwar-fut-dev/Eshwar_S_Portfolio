@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { me, projects } from "./data.mjs";
-import { Portfolio, Study } from "./Work";
 import { Career, Lab, Recognition } from "./Chapters";
+import { me, projects } from "./data.mjs";
 import { RetryNote } from "./RetryNote";
+import { Portfolio, Study } from "./Work";
+
 const links = [
   ["Work", "work"],
   ["Recognition", "recognition"],
@@ -265,7 +266,7 @@ function Hero() {
             aria-label="Send signal"
             onClick={() => {
               send((v) => v + 1);
-                if (host.current) host.current.dataset.sent = "true";
+              if (host.current) host.current.dataset.sent = "true";
               host.current?.dispatchEvent(new Event("signal"));
             }}
           >

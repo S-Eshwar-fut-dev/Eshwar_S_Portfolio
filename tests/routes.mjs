@@ -1,6 +1,7 @@
-import { existsSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
 import { projects } from "../src/data.mjs";
+
 const paths = [
   "/",
   ...projects.map((p) => "/work/" + p.slug + "/"),

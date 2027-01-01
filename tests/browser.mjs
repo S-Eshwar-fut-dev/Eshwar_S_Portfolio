@@ -1,7 +1,8 @@
-import { chromium } from "playwright";
-import { mkdirSync, existsSync } from "node:fs";
 import assert from "node:assert/strict";
+import { existsSync, mkdirSync } from "node:fs";
+import { chromium } from "playwright";
 import { projects } from "../src/data.mjs";
+
 mkdirSync("previews", { recursive: true });
 const b = await chromium.launch({
   executablePath: process.env.CHROME,
@@ -102,7 +103,7 @@ try {
           await click("dialog a");
           assert.equal(await el("dialog").isVisible(), false);
         }
-      } else if (path != "/404.html") {
+      } else if (path !== "/404.html") {
         await click(".stages button:nth-child(3)");
         assert.equal(
           await el(".architecture h3").textContent(),
