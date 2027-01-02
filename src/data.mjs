@@ -4,7 +4,7 @@ export const me = {
   github: "https://github.com/S-Eshwar-fut-dev",
   linkedin: "https://www.linkedin.com/in/eshwar-s-28a944290/",
   resume: "/Eshwar-S.pdf",
-  role: "Full-Stack Engineer",
+  role: "Full-Stack Engineer/Applied AI/Backend Systems",
 };
 export const projects = [
   {
