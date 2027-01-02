@@ -1,0 +1,708 @@
+/* THE SIGNAL — 18-second cinematic film title sequence */
+dialog.esi {
+  --copper: #ff9057;
+  --blue: #4d86f5;
+  --navy: #060913;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  overflow: hidden;
+  background: transparent;
+  color: #f7f8ff;
+  font-family: Archivo, Arial, sans-serif;
+}
+
+dialog.esi::backdrop {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.esi .esi-bg,
+.esi .esi-atmosphere,
+.esi .esi-grid-overlay,
+.esi .esi-line,
+.esi .esi-stage,
+.esi .esi-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.esi .esi-bg {
+  background: linear-gradient(160deg, #050812 0%, #070d1f 52%, #040711 100%);
+  will-change: clip-path;
+}
+
+.esi .esi-atmosphere {
+  background:
+    radial-gradient(
+      ellipse 60% 48% at 68% 40%,
+      rgba(28, 66, 138, 0.42),
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 42% 36% at 24% 72%,
+      rgba(255, 144, 87, 0.1),
+      transparent 72%
+    );
+  will-change: transform, opacity;
+}
+
+.esi .esi-grid-overlay {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 96px 96px;
+  mask-image: radial-gradient(
+    ellipse 80% 70% at 50% 50%,
+    black 20%,
+    transparent 80%
+  );
+}
+
+.esi .esi-line path {
+  fill: none;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: round;
+}
+
+.esi .esi-strand-blue {
+  stroke: var(--blue);
+  stroke-width: 1.4;
+  opacity: 0.72;
+}
+
+.esi .esi-strand-copper {
+  stroke: var(--copper);
+  stroke-width: 2;
+  opacity: 0.9;
+}
+
+.esi .esi-strand-pulse-glow {
+  stroke: var(--copper);
+  stroke-width: 7;
+  stroke-dasharray: 0.14 0.86;
+  stroke-dashoffset: 1.15;
+  opacity: 0;
+}
+
+.esi .esi-strand-pulse {
+  stroke: #ffe4cc;
+  stroke-width: 2.2;
+  stroke-dasharray: 0.12 0.88;
+  stroke-dashoffset: 1.15;
+  opacity: 0;
+}
+
+/* Signal origin ignition */
+.esi .esi-origin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+}
+
+.esi .esi-origin-core,
+.esi .esi-origin-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  transform-origin: center;
+}
+
+.esi .esi-origin-core {
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  background: #ffe0c4;
+  box-shadow: 0 0 24px 8px rgba(255, 144, 87, 0.75);
+}
+
+.esi .esi-origin-ring {
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border: 1.5px solid rgba(255, 144, 87, 0.75);
+}
+
+/* ES Monogram matching /mark.svg viewBox="0 0 76 42" */
+.esi .esi-mark {
+  position: absolute;
+  width: clamp(96px, 11vw, 158px);
+  aspect-ratio: 76 / 42;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  font-size: clamp(36px, 4.6vw, 68px);
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.09em;
+  pointer-events: none;
+  z-index: 4;
+  will-change: transform, opacity;
+}
+
+.esi .esi-mark:has(img) {
+  color: transparent;
+}
+
+.esi .esi-mark img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Minimal top & bottom film HUD rails */
+.esi .esi-hud-top {
+  position: absolute;
+  top: max(3.2dvh, env(safe-area-inset-top));
+  left: max(4vw, env(safe-area-inset-left));
+  right: max(4vw, env(safe-area-inset-right));
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 3;
+}
+
+.esi .esi-chapter-label {
+  font:
+    500 clamp(10px, 0.8vw, 12px) / 1 "Courier New",
+    monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(214, 224, 245, 0.72);
+}
+
+.esi .esi-hud-bottom {
+  position: absolute;
+  left: max(4vw, env(safe-area-inset-left));
+  right: calc(max(4vw, env(safe-area-inset-right)) + 150px);
+  bottom: calc(max(3.2dvh, env(safe-area-inset-bottom)) + 20px);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 3;
+}
+
+.esi .esi-progress-track {
+  width: min(320px, 100%);
+  height: 1.5px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  border-radius: 2px;
+}
+
+.esi .esi-progress-bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--blue), var(--copper));
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+/* Safe editorial canvas shared by every chapter */
+.esi .esi-scene {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(92px, 12dvh, 136px) clamp(24px, 6vw, 96px)
+    clamp(92px, 12dvh, 130px);
+  opacity: 0;
+  contain: layout style paint;
+  will-change: transform, opacity;
+}
+
+.esi .esi-mask {
+  overflow: hidden;
+  padding-inline: 0.04em;
+  padding-bottom: 0.06em;
+}
+
+.esi .esi-mask span,
+.esi .esi-name span {
+  display: inline-block;
+}
+
+/* Chapter 02: Identity */
+.esi .esi-id {
+  gap: clamp(12px, 1.8dvh, 22px);
+  text-align: center;
+}
+
+.esi .esi-hello-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.esi .esi-hello {
+  font-family: "Courier New", monospace;
+  font-size: clamp(12px, 1.15vw, 18px);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #cdd8f2;
+}
+
+.esi .esi-divider {
+  width: clamp(64px, 11vw, 160px);
+  height: 1.5px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--copper),
+    var(--blue),
+    transparent
+  );
+  transform-origin: center;
+}
+
+.esi .esi-name {
+  font-size: clamp(54px, 13vw, 212px);
+  font-stretch: 86%;
+  font-weight: 740;
+  letter-spacing: -0.056em;
+  line-height: 0.94;
+  overflow: hidden;
+  padding: 0 0.08em 0.1em;
+}
+
+.esi .esi-id-sub {
+  font-family: Space, sans-serif;
+  font-size: clamp(14px, 1.35vw, 22px);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: #b7c6e4;
+}
+
+.esi .esi-id-sub b {
+  color: var(--copper);
+  font-weight: 400;
+  padding-inline: 0.45em;
+}
+
+/* Chapter 03: Arch Portrait + Disciplines */
+.esi .esi-profile-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 84px);
+  align-items: center;
+  width: min(1040px, 100%);
+}
+
+.esi .esi-photo-wrap {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.esi .esi-photo {
+  position: relative;
+  isolation: isolate;
+  height: clamp(230px, 46dvh, 430px);
+  aspect-ratio: 0.82;
+  border-radius: 48% 48% 6px 6px;
+  border: 1px solid rgba(255, 144, 87, 0.34);
+  background: #12213d;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.48);
+}
+
+.esi .esi-photo b {
+  font-style: italic;
+  font-size: 3rem;
+  opacity: 0.4;
+}
+
+.esi .esi-photo:has(img) b {
+  color: transparent;
+}
+
+.esi .esi-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 56% 36%;
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+.esi .esi-photo-cap {
+  font:
+    500 clamp(10px, 0.82vw, 12px) / 1.4 "Courier New",
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a9bae0;
+  text-align: center;
+}
+
+.esi .esi-profile-copy {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2.2dvh, 26px);
+}
+
+.esi .esi-profile-kicker {
+  font:
+    600 clamp(11px, 0.9vw, 13px) / 1 "Courier New",
+    monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--copper);
+}
+
+.esi .esi-disciplines {
+  position: relative;
+  padding-left: clamp(20px, 2vw, 30px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 2dvh, 24px);
+}
+
+.esi .esi-rail {
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 1.5px;
+  background: linear-gradient(180deg, var(--copper), var(--blue));
+  transform-origin: top;
+  transform: scaleY(0);
+}
+
+.esi .esi-disc-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+}
+
+.esi .esi-disc-row em {
+  font:
+    600 clamp(11px, 0.88vw, 13px) / 1 "Courier New",
+    monospace;
+  font-style: normal;
+  color: var(--copper);
+}
+
+.esi .esi-disc-row span {
+  font-size: clamp(26px, 3.85vw, 58px);
+  font-weight: 680;
+  font-stretch: 88%;
+  letter-spacing: -0.048em;
+  line-height: 1.04;
+  color: #f4f7ff;
+}
+
+/* Chapter 04: Editorial Triptych */
+.esi .esi-awards-grid {
+  display: grid;
+  grid-template-columns: 1.08fr 0.92fr;
+  grid-template-rows: 1.08fr 0.68fr;
+  gap: clamp(14px, 1.5vw, 22px);
+  width: min(1120px, 100%);
+  height: min(56dvh, 520px);
+}
+
+.esi .esi-card {
+  position: relative;
+  isolation: isolate;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: clamp(18px, 2.2vw, 32px);
+  background: linear-gradient(150deg, #162e60, #091021);
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.44);
+  will-change: transform, opacity;
+}
+
+.esi .esi-card-hero {
+  grid-row: 1 / 3;
+}
+
+.esi .esi-card-top {
+  background: linear-gradient(150deg, #692e18, #140f1c);
+}
+
+.esi .esi-card-stat {
+  background:
+    radial-gradient(
+      ellipse at 85% 20%,
+      rgba(255, 144, 87, 0.18),
+      transparent 62%
+    ),
+    linear-gradient(145deg, #102044, #091124);
+  justify-content: center;
+}
+
+.esi .esi-stat-accent {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--copper), var(--blue));
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+.esi .esi-card-media,
+.esi .esi-card-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.esi .esi-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.esi .esi-card-hero .esi-card-media img {
+  object-position: center 48%;
+}
+
+.esi .esi-card-top .esi-card-media img {
+  object-position: center 34%;
+}
+
+.esi .esi-card-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(5, 9, 20, 0.04) 0%,
+    rgba(5, 9, 20, 0.24) 44%,
+    rgba(5, 9, 20, 0.9) 100%
+  );
+}
+
+.esi .esi-card-kicker {
+  display: block;
+  font:
+    600 clamp(10px, 0.8vw, 12px) / 1 "Courier New",
+    monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--copper);
+  margin-bottom: 8px;
+}
+
+.esi .esi-card-text strong {
+  display: block;
+  font-size: clamp(24px, 3vw, 48px);
+  font-weight: 740;
+  font-stretch: 86%;
+  letter-spacing: -0.048em;
+  line-height: 0.98;
+  color: #f7f8ff;
+}
+
+.esi .esi-card-hero .esi-card-text strong {
+  font-size: clamp(30px, 4.1vw, 62px);
+}
+
+.esi .esi-card-text small {
+  display: block;
+  margin-top: 8px;
+  font-family: Space, sans-serif;
+  font-size: clamp(12px, 1vw, 15px);
+  font-weight: 500;
+  color: #d6e0f5;
+}
+
+/* Chapter 05: Philosophy */
+.esi .esi-motto {
+  font-size: clamp(44px, 9.4vw, 160px);
+  font-stretch: 86%;
+  font-weight: 740;
+  letter-spacing: -0.054em;
+  line-height: 0.95;
+  text-align: center;
+  gap: 0.04em;
+}
+
+.esi .esi-scale-word {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  color: var(--copper);
+  font-style: normal;
+  padding-bottom: 0.08em;
+}
+
+.esi .esi-scale-sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 52%;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #ffe0c4,
+    var(--copper),
+    transparent
+  );
+  box-shadow: 0 0 18px rgba(255, 144, 87, 0.9);
+  pointer-events: none;
+}
+
+.esi .esi-scale-underline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.02em;
+  height: 3px;
+  background: linear-gradient(90deg, var(--copper), var(--blue));
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+/* Refined Skip intro button */
+.esi .esi-skip {
+  position: absolute;
+  right: max(4vw, env(safe-area-inset-right));
+  bottom: max(3.2dvh, env(safe-area-inset-bottom));
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 10px 18px;
+  min-height: 44px;
+  border-radius: 999px;
+  background: rgba(6, 9, 19, 0.56);
+  color: #e4ebfa;
+  font:
+    500 clamp(11px, 0.92vw, 13px) / 1 "Courier New",
+    monospace;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color 180ms ease,
+    border-color 180ms ease,
+    background 180ms ease;
+}
+
+.esi .esi-skip:hover {
+  color: var(--copper);
+  border-color: rgba(255, 144, 87, 0.62);
+  background: rgba(6, 9, 19, 0.8);
+}
+
+.esi .esi-skip:focus-visible {
+  outline: 2px solid var(--copper);
+  outline-offset: 3px;
+  color: var(--copper);
+}
+
+html[data-es-docking="true"] [data-es-logo] {
+  opacity: 0 !important;
+}
+
+/* Mobile & portrait composition */
+@media (max-width: 780px), (max-aspect-ratio: 4 / 5) {
+  .esi .esi-scene {
+    padding: clamp(78px, 11dvh, 110px) 22px clamp(88px, 12dvh, 110px);
+  }
+
+  .esi .esi-hud-bottom {
+    right: calc(22px + 140px);
+  }
+
+  .esi .esi-name {
+    font-size: clamp(48px, 16vw, 94px);
+  }
+
+  .esi .esi-profile-grid {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 22px;
+  }
+
+  .esi .esi-photo {
+    height: min(30dvh, 250px);
+  }
+
+  .esi .esi-profile-copy {
+    width: 100%;
+    max-width: 340px;
+    gap: 12px;
+  }
+
+  .esi .esi-disc-row span {
+    font-size: clamp(24px, 7.2vw, 36px);
+  }
+
+  .esi .esi-awards-grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1.25fr 1fr 0.68fr;
+    height: min(64dvh, 560px);
+    gap: 12px;
+  }
+
+  .esi .esi-card-hero {
+    grid-row: auto;
+  }
+
+  .esi .esi-card {
+    padding: 16px 18px;
+  }
+
+  .esi .esi-card-hero .esi-card-text strong,
+  .esi .esi-card-text strong {
+    font-size: clamp(22px, 6.8vw, 34px);
+  }
+
+  .esi .esi-motto {
+    font-size: clamp(38px, 11.4vw, 66px);
+  }
+}
+
+/* Short landscape phones */
+@media (max-height: 520px) {
+  .esi .esi-photo {
+    height: 44dvh;
+  }
+  .esi .esi-awards-grid {
+    height: 60dvh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.esi {
+    display: none !important;
+  }
+}

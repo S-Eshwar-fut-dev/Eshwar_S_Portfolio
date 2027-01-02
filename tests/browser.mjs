@@ -21,7 +21,9 @@ try {
   page.setDefaultTimeout(20000);
   const host = "https://build.test";
   await page.route(host + "/**", (r) => {
-    let path = "dist" + new URL(r.request().url()).pathname;
+    const pathname = new URL(r.request().url()).pathname;
+    if (pathname.startsWith("/_vercel/")) return r.fulfill({ status: 204 });
+    let path = "dist" + pathname;
     if (path.endsWith("/")) path += "index.html";
     return existsSync(path) ? r.fulfill({ path }) : r.fulfill({ status: 404 });
   });
@@ -34,7 +36,7 @@ try {
     await page.evaluate(() => document.fonts.ready);
   }
   await visit("/");
-  await el(".scene").dispatchEvent("pointerdown");
+  await el(".scene").dispatchEvent("motion");
   await el(".scene.ready").waitFor({ timeout: 40000 });
   await page.evaluate(async () => {
     await Promise.all(
@@ -128,8 +130,13 @@ try {
   assert.match(await el(".sigma b").innerText(), /0 \/ 24/);
   await click(".eon .chips button");
   assert.match(await el(".eon p").innerText(), /Eoncord/);
+  await click(".routezero .chips button:nth-child(2)");
+  assert.match(await el(".routezero b").innerText(), /Importing 12\.4 kWh/);
+  await click(".routezero .chips button:nth-child(1)");
+  assert.match(await el(".routezero b").innerText(), /Importing 9\.1 kWh/);
+  await click(".routezero .chips button:nth-child(2)");
   await click(".routezero .chips button:nth-child(3)");
-  assert.match(await el(".routezero b").innerText(), /Within/);
+  assert.match(await el(".routezero b").innerText(), /Exporting 8\.9 kWh/);
   await click(".lab .primary");
   assert.match(await el(".lab output").innerText(), /1/);
   await click(".lab [aria-pressed=false]");
@@ -142,6 +149,11 @@ try {
   await click(".circuit button:nth-of-type(4)");
   assert.match(await el(".blueprint article").innerText(), /PostgreSQL/);
   await click("footer button");
+  await page.waitForFunction(() =>
+    /Copied|Select/.test(
+      document.querySelector("footer button")?.textContent || "",
+    ),
+  );
   assert.match(await el("footer button").innerText(), /Copied|Select/);
   await page.waitForFunction(() =>
     document

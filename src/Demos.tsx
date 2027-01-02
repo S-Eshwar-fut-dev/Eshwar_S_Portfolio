@@ -9,6 +9,7 @@ function useStep(end: number, delay = 600) {
   }, [step, end, delay]);
   return [step, () => set(0)] as const;
 }
+
 const evidence = [
   ["Payment", "upi", "sample@demo"],
   ["Domain", "domain", "claim.invalid"],
@@ -16,13 +17,15 @@ const evidence = [
   ["Account", "account", "DEMO-018"],
   ["Keywords", "keyword", "urgent payment"],
 ];
+
 export function Vista() {
   const [session, record] = useState(() =>
-      Object.fromEntries(evidence.map(([, key, value]) => [key, value])),
-    ),
-    [picked, pick] = useState(0),
-    [step, trigger] = useStep(5, 740),
-    [ran, set] = useState(false);
+    Object.fromEntries(evidence.map(([, key, value]) => [key, value])),
+  );
+  const [picked, pick] = useState(0);
+  const [step, trigger] = useStep(5, 740);
+  const [ran, set] = useState(false);
+
   const stages = [
     "Model timeout",
     "Retry · attempt 2",
@@ -31,6 +34,15 @@ export function Vista() {
     "Merge session",
     "Report ready",
   ];
+
+  const railState = (i: number) => {
+    if (!ran) return undefined;
+    if (i > step) return undefined;
+    if (i <= 2) return step < 4 ? "fail" : "done";
+    if (i === 3) return step < 4 ? "fallback" : "done";
+    return "done";
+  };
+
   return (
     <>
       <div className="cap">
@@ -50,23 +62,34 @@ export function Vista() {
           />
         ))}
         {evidence.map(([title], i) => {
-          const a = i * 1.257 - 0.34,
-            x = 240 + Math.cos(a) * 168,
-            y = 125 + Math.sin(a) * 94;
+          const a = i * 1.257 - 0.34;
+          const x = 240 + Math.cos(a) * 168;
+          const y = 125 + Math.sin(a) * 94;
           return (
             <g key={title}>
               <path
                 d={`M240 125L${x} ${y}`}
-                stroke="currentColor"
+                stroke={i === picked && step < 4 ? "#ff8a5c" : "currentColor"}
                 opacity={i === picked ? 1 : 0.4}
+                strokeWidth={i === picked ? 2 : 1.2}
                 strokeDasharray="6 4"
                 className="flow"
               />
+              {i === picked && (
+                <circle
+                  cx={x}
+                  cy={y}
+                  r="17"
+                  fill="none"
+                  stroke={step < 4 ? "#ff8a5c" : "#71ffe1"}
+                  opacity="0.4"
+                />
+              )}
               <circle
                 cx={x}
                 cy={y}
                 r={i === picked ? 10 : 5}
-                fill="currentColor"
+                fill={i === picked && step < 4 ? "#ff8a5c" : "currentColor"}
               />
               <text x={x} y={y + 24} fill="white" textAnchor="middle">
                 {title}
@@ -78,13 +101,19 @@ export function Vista() {
           cx="240"
           cy="125"
           r="44"
-          fill={step < 4 ? "#8e3a22" : "#075d53"}
-          stroke="currentColor"
+          fill={step < 3 ? "#8e3a22" : step === 3 ? "#7a5314" : "#075d53"}
+          stroke={step < 3 ? "#ff956e" : "currentColor"}
+          strokeWidth={step < 4 ? 2.2 : 1.2}
         />
         <text x="240" y="130" fill="white" textAnchor="middle">
-          {step < 4 ? "Retrying" : "Session"}
+          {step < 3 ? "Retrying" : step === 3 ? "Fallback" : "Session"}
         </text>
       </svg>
+      <div className="retryStepsRail" aria-hidden="true">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <i key={i} data-state={railState(i)} />
+        ))}
+      </div>
       <div className="chips">
         {evidence.map(([title], i) => (
           <button
@@ -97,7 +126,7 @@ export function Vista() {
           </button>
         ))}
       </div>
-      <code>
+      <code key={picked} className="vistaCode">
         {JSON.stringify({
           [evidence[picked][1]]: session[evidence[picked][1]],
         })}
@@ -126,10 +155,12 @@ export function Vista() {
     </>
   );
 }
+
 const scores = [
   0.06, 0.1, 0.38, 0.25, 0.52, 0.11, 0.17, 0.08, 0.91, 0.86, 0.8, 0.63, 0.71,
   0.98, 0.13, 0.46, 0.21, 0.3, 0.09, 0.61, 0.23, 0.59, 0.06, 0.72,
 ];
+
 export function Sigma() {
   const [limit, set] = useState(0.55);
   const flagged = scores.filter((v) => v >= limit).length;
@@ -148,6 +179,7 @@ export function Sigma() {
           <g key={String(i)}>
             {[1, 3, 6].map((k) => {
               const to = nodes[(i + k) % 24];
+              const cluster = v >= limit && to.v >= limit;
               return (
                 <line
                   key={k}
@@ -155,9 +187,9 @@ export function Sigma() {
                   y1={y}
                   x2={to.x}
                   y2={to.y}
-                  stroke={v >= limit && to.v >= limit ? "#ff876f" : "#516397"}
-                  strokeWidth="1.1"
-                  opacity=".6"
+                  stroke={cluster ? "#ff876f" : "#516397"}
+                  strokeWidth={cluster ? "1.8" : "1.1"}
+                  opacity={cluster ? "0.9" : "0.48"}
                   className="flow"
                   strokeDasharray="5 6"
                 />
@@ -167,8 +199,13 @@ export function Sigma() {
         ))}
         {nodes.map(({ x, y, v }, i) => (
           <g key={String(i)} fill={v >= limit ? "#ff8365" : "#89b8ff"}>
-            <circle cx={x} cy={y} r={v >= limit ? 19 : 10} opacity=".16" />
-            <circle cx={x} cy={y} r={4 + v * 6} />
+            <circle
+              cx={x}
+              cy={y}
+              r={v >= limit ? 20 : 10}
+              opacity={v >= limit ? ".22" : ".14"}
+            />
+            <circle cx={x} cy={y} r={v >= limit ? 5 + v * 6 : 4 + v * 5} />
           </g>
         ))}
       </svg>
@@ -190,16 +227,29 @@ export function Sigma() {
     </>
   );
 }
+
+const rescueStops: Array<[number, number]> = [
+  [38, 157],
+  [146, 87],
+  [229, 87],
+  [290, 143],
+  [359, 143],
+  [420, 52],
+];
+
 export function Rescue() {
-  const [ledger, commit] = useState<Record<string, string>>({}),
-    [step, start] = useStep(5, 650),
-    [run, set] = useState(false),
-    [action, select] = useState("Reattempt");
+  const [ledger, commit] = useState<Record<string, string>>({});
+  const [step, start] = useStep(5, 650);
+  const [run, set] = useState(false);
+  const [action, select] = useState("Reattempt");
   const key = `IN-042:${action}`;
+
   useEffect(() => {
-    if (run && step === 2)
+    if (run && step === 2) {
       commit((saved) => (saved[key] ? saved : { ...saved, [key]: action }));
+    }
   }, [step, run, key, action]);
+
   const stages = [
     "NDR received",
     "Address valid",
@@ -208,8 +258,11 @@ export function Rescue() {
     "Read back",
     "Reconciled",
   ];
+  const currentPos = rescueStops[run ? step : 0];
+  const progress = run ? step / 5 : 0;
+
   return (
-    <>
+    <div id="rescue-demo">
       <div className="cap">
         Shipment / IN-042 <b>{run ? stages[step] : "Delivery failed"}</b>
       </div>
@@ -235,29 +288,44 @@ export function Rescue() {
           stroke="#006952"
           strokeWidth="6"
           strokeLinejoin="round"
+          opacity=".35"
         />
-        {[
-          [38, 157],
-          [146, 87],
-          [229, 87],
-          [290, 143],
-          [359, 143],
-          [420, 52],
-        ].map(([x, y]) => (
+        <path
+          d="M38 157 L95 157 146 87 229 87 290 143 359 143 420 52"
+          fill="none"
+          stroke={run && step === 3 ? "#d04e16" : "#006952"}
+          strokeWidth="6"
+          strokeLinejoin="round"
+          pathLength="1"
+          strokeDasharray="1"
+          strokeDashoffset={1 - progress}
+          style={{
+            transition: "stroke-dashoffset 480ms cubic-bezier(.16,1,.3,1)",
+          }}
+        />
+        {rescueStops.map(([x, y], i) => (
           <circle
             key={x}
             cx={x}
             cy={y}
             r="7"
-            fill="white"
-            stroke="#006952"
+            fill={
+              run && i === 3 && step === 3
+                ? "#fc783f"
+                : run && i <= step
+                  ? i >= 4
+                    ? "#0ea371"
+                    : "#006952"
+                  : "white"
+            }
+            stroke={run && i === 3 && step === 3 ? "#7a2307" : "#006952"}
             strokeWidth="4"
           />
         ))}
         <g
           style={{
-            transform: `translate(${[38, 146, 229, 290, 359, 420][run ? step : 0]}px,${[157, 87, 87, 143, 143, 52][run ? step : 0]}px)`,
-            transition: "transform .5s",
+            transform: `translate(${currentPos[0]}px,${currentPos[1]}px)`,
+            transition: "transform 480ms cubic-bezier(.16,1,.3,1)",
           }}
         >
           <rect
@@ -266,7 +334,7 @@ export function Rescue() {
             width="28"
             height="28"
             rx="5"
-            fill="#fc783f"
+            fill={run && step === 3 ? "#d04e16" : "#fc783f"}
             stroke="#092f26"
             strokeWidth="2"
           />
@@ -296,6 +364,25 @@ export function Rescue() {
             ? "“Naya pata” → Validate the new postcode"
             : "“Pay online” → Switch from cash on delivery"}
       </p>
+      {run && (
+        <div className="rescueStageRow" aria-hidden="true">
+          {step >= 2 && (
+            <span className="rescuePill" data-kind="commit">
+              Write committed
+            </span>
+          )}
+          {step === 3 && (
+            <span className="rescuePill" data-kind="lost">
+              ACK lost · uncertain
+            </span>
+          )}
+          {step >= 4 && (
+            <span className="rescuePill" data-kind="read">
+              Read-back verified
+            </span>
+          )}
+        </div>
+      )}
       <div className="cap">
         <button
           type="button"
@@ -313,22 +400,26 @@ export function Rescue() {
           {run && step >= 4 ? "1 read" : "0 reads"}
         </output>
       </div>
-    </>
+    </div>
   );
 }
+
 export function Chat() {
-  const [body, set] = useState("Ready to ship?"),
-    [rows, save] = useState<string[]>([]),
-    [reject, fail] = useState(false),
-    [step, start] = useStep(3, 450),
-    [status, note] = useState("Mock service online"),
-    [file, upload] = useStep(4, 350),
-    [sent, attach] = useState(false);
+  const [body, set] = useState("Ready to ship?");
+  const [rows, save] = useState<string[]>([]);
+  const [reject, fail] = useState(false);
+  const [step, start] = useStep(3, 450);
+  const [status, note] = useState("Mock service online");
+  const [file, upload] = useStep(4, 350);
+  const [sent, attach] = useState(false);
+
   useEffect(() => {
     if (step === 2 && reject) save((list) => list.slice(0, -1));
-    if (step === 3 && status === "Sending")
+    if (step === 3 && status === "Sending") {
       note(reject ? "Rejected · rolled back" : "Acknowledged");
+    }
   }, [step, reject, status]);
+
   return (
     <>
       <div className="cap">
@@ -337,11 +428,20 @@ export function Chat() {
       <div className="chat">
         <span>Dev · 09:42</span>
         <p>The build passed. Shall we roll it out?</p>
-        {rows.slice(-3).map((msg, i) => (
-          <div key={String(i)}>
-            {msg} {i === Math.min(rows.length, 3) - 1 && step < 2 ? "◷" : "✓"}
-          </div>
-        ))}
+        {rows.slice(-3).map((msg, i) => {
+          const isLast = i === Math.min(rows.length, 3) - 1;
+          const pending = isLast && step < 2;
+          const rejecting = pending && step === 1 && reject;
+          return (
+            <div
+              key={`${i}-${msg}`}
+              className="msgRow"
+              data-status={rejecting ? "rejected" : pending ? "pending" : "ack"}
+            >
+              {msg} {pending ? "◷" : "✓"}
+            </div>
+          );
+        })}
         <small>{step < 2 ? "Dev is typing…" : status}</small>
       </div>
       <form
@@ -387,23 +487,30 @@ export function Chat() {
           Mock upload {sent ? `${file * 25}%` : "+"}
         </button>
       </div>
+      {sent && (
+        <div className="uploadBar" aria-hidden="true">
+          <i style={{ transform: `scaleX(${file * 0.25})` }} />
+        </div>
+      )}
     </>
   );
 }
+
 const notes = [
   ["chat message send", "Eoncord rolls back a rejected message."],
   ["delivery retry parcel", "RescueLoop checks the carrier record."],
   ["fraud transaction card", "Sigma scores transaction risk."],
 ];
+
 export function Eon() {
   const [query, set] = useState("delivery retry");
+  const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
   const vector = notes.map(
-    ([words]) =>
-      words
-        .split(" ")
-        .filter((w) => query.toLowerCase().split(/\s+/).includes(w)).length,
+    ([words]) => words.split(" ").filter((w) => terms.includes(w)).length,
   );
   const best = Math.max(...vector);
+  const bestIdx = best ? vector.indexOf(best) : -1;
+
   return (
     <>
       <div className="cap">Local retrieval · toy model</div>
@@ -419,10 +526,22 @@ export function Eon() {
           </button>
         ))}
       </div>
+      <div className="eonTerms" aria-hidden="true">
+        {notes.map(([key], i) => (
+          <div
+            className="eonTerm"
+            key={key}
+            data-best={bestIdx === i ? "true" : undefined}
+          >
+            <span>{key.split(" ")[0]}</span>
+            <strong>{vector[i]}</strong>
+          </div>
+        ))}
+      </div>
       <code>Term counts → [{vector.join(", ")}]</code>
-      <p>
+      <p key={`${bestIdx}-${best}`} className="eonMatch">
         Retrieved context →{" "}
-        {best ? notes[vector.indexOf(best)][1] : "No match. Try “chat”."}
+        {bestIdx >= 0 ? notes[bestIdx][1] : "No match. Try “chat”."}
       </p>
       <p>
         In Eon, embeddings retrieve passages for Llama 3.2 to generate an
@@ -431,70 +550,278 @@ export function Eon() {
     </>
   );
 }
-export function Fleet() {
-  const [id, choose] = useState(0),
-    [long, toggle] = useState(false);
-  const data = [
-    [12, 9, 14, 11, 16, 25],
-    [20, 22, 24, 26, 29, 35],
-    [7, 9, 6, 7, 8, 8],
-  ][id];
-  const average = long ? data.reduce((a, b) => a + b, 0) / 6 : data[5];
-  const high = average > 20;
+
+const homeDemands = [2.6, 2.2, 3.1, 2.0, 2.4, 1.9, 2.3, 1.9];
+const homeSolars = [4.0, 3.5, 4.5, 3.0, 3.0, 2.0, 2.0, 2.0];
+const baselineDemand = homeDemands.reduce((a, b) => a + b, 0); // 18.4 kWh
+const sampleGeneration = homeSolars.reduce((a, b) => a + b, 0); // 24.0 kWh
+
+export function GreenPulse() {
+  const [retrofit, setRetrofit] = useState(false);
+  const [solarEnabled, setSolar] = useState(true);
+  const [batteryEnabled, setBattery] = useState(true);
+
+  const capacity = 40;
+  const demand = retrofit ? baselineDemand * 0.82 : baselineDemand;
+  const generation = solarEnabled ? sampleGeneration : 0;
+  const initialCharge = batteryEnabled ? 6 : 0;
+
+  const surplus = Math.max(0, generation - demand);
+  const shortage = Math.max(0, demand - generation);
+
+  const charge = batteryEnabled
+    ? Math.min(capacity - initialCharge, surplus)
+    : 0;
+  const discharge = batteryEnabled ? Math.min(initialCharge, shortage) : 0;
+
+  const finalCharge = initialCharge + charge - discharge;
+  const gridImport = shortage - discharge;
+  const gridExport = surplus - charge;
+
+  const statusLabel =
+    gridImport > 0.01
+      ? `Importing ${gridImport.toFixed(1)} kWh`
+      : gridExport > 0.01
+        ? `Exporting ${gridExport.toFixed(1)} kWh`
+        : charge > 0.01
+          ? "Self-powered · charging hub"
+          : "Balanced interval";
+
+  const hubX = 240;
+  const hubY = 122;
+
   return (
     <>
       <div className="cap">
-        Community twin · Synthetic{" "}
-        <b>{high ? "High emissions" : "Within limit"}</b>
+        Community twin · Synthetic <b>{statusLabel}</b>
       </div>
-      <svg
-        className="graph"
-        viewBox="0 0 420 154"
-        aria-label="Route lines and six emission readings"
-      >
-        {[0, 1, 2].map((i) => (
-          <g key={i} opacity={id === i ? 1 : 0.3}>
-            <path
-              d={`M12 ${i * 33 + 31}l63 -18 35 39 66 -18`}
-              stroke="currentColor"
-              fill="none"
-              strokeWidth="4"
-              strokeDasharray="8 3"
-              className="flow"
+      <div className="gpTwin">
+        <svg
+          className="graph"
+          viewBox="0 0 480 222"
+          aria-label="Simplified 8-home community energy twin with shared battery hub and grid connection"
+        >
+          {/* Grid node at top center */}
+          <g transform="translate(240, 26)">
+            <rect
+              x="-34"
+              y="-14"
+              width="68"
+              height="26"
+              rx="6"
+              fill="#0d1c15"
+              stroke={
+                gridImport > 0.01
+                  ? "#ff9d64"
+                  : gridExport > 0.01
+                    ? "#72e5ae"
+                    : "#5a7462"
+              }
+              strokeWidth="1.6"
             />
-            <circle cx="176" cy={i * 33 + 34} r="6" fill="currentColor" />
+            <text
+              x="0"
+              y="3"
+              fill="#e4f2de"
+              textAnchor="middle"
+              fontSize="11"
+              style={{ fontSize: "11px" }}
+            >
+              Grid
+            </text>
           </g>
-        ))}
-        <polyline
-          points={data
-            .map((v, i) => [219 + 36 * i, 145 - v * 3.5].join(","))
-            .join(" ")}
-          fill="none"
-          stroke={high ? "#ff9350" : "currentColor"}
-          strokeWidth="4"
-        />
-      </svg>
-      <div className="chips">
-        {["North", "East", "West"].map((n, i) => (
-          <button
-            type="button"
-            key={n}
-            aria-pressed={i === id}
-            onClick={() => choose(i)}
+
+          {/* Grid <-> Hub line */}
+          <line
+            x1={hubX}
+            y1="40"
+            x2={hubX}
+            y2={hubY - 31}
+            stroke={
+              gridImport > 0.01
+                ? "#ff9d64"
+                : gridExport > 0.01
+                  ? "#72e5ae"
+                  : "#475c4f"
+            }
+            strokeWidth={gridImport > 0.01 || gridExport > 0.01 ? "2.6" : "1.4"}
+            strokeDasharray="6 5"
+            className={
+              gridImport > 0.01 || gridExport > 0.01 ? "flow" : undefined
+            }
+          />
+
+          {/* 8 simplified homes in two arcs around shared hub */}
+          {homeDemands.map((_, i) => {
+            const leftSide = i < 4;
+            const row = i % 4;
+            const hx = leftSide
+              ? 48 + (row === 1 || row === 2 ? 22 : 0)
+              : 432 - (row === 1 || row === 2 ? 22 : 0);
+            const hy = 58 + row * 42;
+            const lineColor = solarEnabled
+              ? "#d2fa82"
+              : discharge > 0.01
+                ? "#72e5ae"
+                : "#7a9380";
+            return (
+              <g key={String(i)}>
+                <path
+                  d={`M${hx + (leftSide ? 18 : -18)} ${hy}Q${(hx + hubX) / 2} ${hy * 0.65 + hubY * 0.35} ${hubX + (leftSide ? -31 : 31)} ${hubY}`}
+                  fill="none"
+                  stroke={lineColor}
+                  strokeWidth={solarEnabled || discharge > 0.01 ? "2" : "1.2"}
+                  opacity={solarEnabled || discharge > 0.01 ? "0.8" : "0.38"}
+                  strokeDasharray="5 5"
+                  className={
+                    solarEnabled || discharge > 0.01 ? "flow" : undefined
+                  }
+                />
+                <rect
+                  x={hx - 18}
+                  y={hy - 12}
+                  width="36"
+                  height="24"
+                  rx="4"
+                  fill={retrofit ? "#183326" : "#15231b"}
+                  stroke={retrofit ? "#72e5ae" : "#6b8573"}
+                  strokeWidth={retrofit ? "1.8" : "1.1"}
+                />
+                {solarEnabled && (
+                  <path
+                    d={`M${hx - 14} ${hy - 12}h28`}
+                    stroke="#d2fa82"
+                    strokeWidth="3"
+                    strokeLinecap="round"
+                  />
+                )}
+                <text
+                  x={hx}
+                  y={hy + 4}
+                  fill="#eaf6e4"
+                  textAnchor="middle"
+                  style={{ fontSize: "10px" }}
+                >
+                  H{i + 1}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* Shared 40 kWh Battery Hub */}
+          <g transform={`translate(${hubX}, ${hubY})`}>
+            <circle
+              r="39"
+              fill="#0c261b"
+              stroke={batteryEnabled ? "#d2fa82" : "#4f6257"}
+              strokeWidth="2"
+              opacity={batteryEnabled ? "0.32" : "0.18"}
+            />
+            <circle
+              r="31"
+              fill={batteryEnabled ? "#133627" : "#141d18"}
+              stroke={batteryEnabled ? "#d2fa82" : "#5e7066"}
+              strokeWidth="2.2"
+            />
+            <rect
+              x="-16"
+              y="13"
+              width="32"
+              height="5"
+              rx="2.5"
+              fill="#08130e"
+            />
+            <rect
+              x="-16"
+              y="13"
+              width={Math.max(0, (finalCharge / capacity) * 32)}
+              height="5"
+              rx="2.5"
+              fill={charge > 0.01 ? "#d2fa82" : "#72e5ae"}
+            />
+            <text
+              y="-6"
+              fill="#f3ffe8"
+              textAnchor="middle"
+              style={{ fontSize: "11px", fontWeight: 700 }}
+            >
+              {batteryEnabled ? `${finalCharge.toFixed(1)}` : "OFF"}
+            </text>
+            <text
+              y="6"
+              fill="#a8cfa1"
+              textAnchor="middle"
+              style={{ fontSize: "8.5px" }}
+            >
+              {batteryEnabled ? `/ ${capacity} kWh` : "No hub"}
+            </text>
+          </g>
+
+          <text
+            x="240"
+            y="206"
+            fill="#9ec098"
+            textAnchor="middle"
+            style={{ fontSize: "10px" }}
           >
-            {n}
-          </button>
-        ))}
-        <button type="button" onClick={() => toggle(!long)}>
-          {long ? 30 : 5} min
+            8 simplified homes · sample interval energy balance
+          </text>
+        </svg>
+      </div>
+
+      <div className="gpStats">
+        <div className="gpStat">
+          <small>Demand</small>
+          <strong>{demand.toFixed(1)} kWh</strong>
+        </div>
+        <div className="gpStat">
+          <small>Solar</small>
+          <strong>{generation.toFixed(1)} kWh</strong>
+        </div>
+        <div className="gpStat">
+          <small>Hub charge</small>
+          <strong>
+            {finalCharge.toFixed(1)} / {capacity}
+          </strong>
+        </div>
+        <div className="gpStat">
+          <small>{gridExport > 0.01 ? "Grid export" : "Grid import"}</small>
+          <strong>
+            {(gridExport > 0.01 ? gridExport : gridImport).toFixed(1)} kWh
+          </strong>
+        </div>
+      </div>
+
+      <div className="chips">
+        <button
+          type="button"
+          aria-pressed={retrofit}
+          onClick={() => setRetrofit((v) => !v)}
+        >
+          Retrofit (-18%)
+        </button>
+        <button
+          type="button"
+          aria-pressed={solarEnabled}
+          onClick={() => setSolar((v) => !v)}
+        >
+          Rooftop solar
+        </button>
+        <button
+          type="button"
+          aria-pressed={batteryEnabled}
+          onClick={() => setBattery((v) => !v)}
+        >
+          Shared battery
         </button>
       </div>
-      <p>
-        Why this status? The selected window averages {average.toFixed(1)} kg
-        CO₂ per sample against a 20 kg demo limit. Green Pulse uses
-        deterministic calculators and demo data in the live prototype.
+      <p className="gpNote">
+        Synthetic, simplified demo data for one sample interval. Losses, battery
+        power limits, and actual tariffs are not modeled—values are illustrative
+        and not measured real-world energy savings.
       </p>
     </>
   );
 }
-export const demos = [Vista, Sigma, Rescue, Chat, Eon, Fleet];
+
+export const demos = [Vista, Sigma, Rescue, Chat, Eon, GreenPulse];

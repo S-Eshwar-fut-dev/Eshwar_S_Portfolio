@@ -1,0 +1,1479 @@
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --motion-fast: 160ms;
+  --motion-medium: 320ms;
+  --motion-slow: 650ms;
+}
+
+/* Native multi-page view transitions (280ms; @view-transition opt-in lives in style.css) */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: vt-out 220ms var(--ease-smooth) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: vt-in 320ms var(--ease-out) both;
+  }
+
+  @keyframes vt-out {
+    to {
+      opacity: 0;
+      translate: 0 -8px;
+    }
+  }
+
+  @keyframes vt-in {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+}
+
+/* Keyframes */
+@keyframes signal-name {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    clip-path: inset(-15% -10% -22% -10%);
+  }
+}
+
+@keyframes signal-enter {
+  from {
+    opacity: 0.01;
+    translate: 0 18px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes signal-enter-soft {
+  from {
+    opacity: 0.35;
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes signal-mask-up {
+  from {
+    opacity: 0.2;
+    clip-path: inset(10% 0 0 0 round 12px);
+    translate: 0 14px;
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0 round 12px);
+    translate: 0 0;
+  }
+}
+
+@keyframes signal-sweep {
+  0% {
+    transform: translateX(-110%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateX(135%);
+    opacity: 0;
+  }
+}
+
+@keyframes status-breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 12px #56ffa8cc;
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 22px #56ffa8;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes wave-bar {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.45);
+  }
+}
+
+@keyframes name-trace {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left;
+    opacity: 0.95;
+  }
+  55% {
+    transform: scaleX(1);
+    transform-origin: left;
+    opacity: 0.85;
+  }
+  100% {
+    transform: scaleX(1);
+    transform-origin: right;
+    opacity: 0;
+  }
+}
+
+@keyframes fallback-shimmer {
+  0%,
+  100% {
+    opacity: 0.14;
+    transform: translateX(-18%);
+  }
+  50% {
+    opacity: 0.3;
+    transform: translateX(14%);
+  }
+}
+
+@keyframes funnel-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes hairline-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes panel-swap {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes msg-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+    scale: 0.95;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes ack-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.22);
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+    scale: 0.985;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes mark-resolve {
+  from {
+    opacity: 0.04;
+    clip-path: inset(0 100% 0 0);
+    translate: -6% 0;
+  }
+  to {
+    opacity: 0.23;
+    clip-path: inset(0 0 0 0);
+    translate: 0 0;
+  }
+}
+
+/* ============================================================
+   HERO — COORDINATED SIGNAL INITIALIZATION (0–1150ms)
+   Skipped on deep-link hash targets via html:not(:has(:target))
+   ============================================================ */
+.heroNameWrap {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+
+.heroSweep {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.heroSweep::before {
+  content: "";
+  display: block;
+  width: 44%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--accent),
+    #ffd0ad,
+    transparent
+  );
+  opacity: 0;
+}
+
+.heroNameWrap::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.08em;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--accent),
+    #79b8ff,
+    transparent
+  );
+  transform: scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.position span {
+  display: inline;
+}
+
+/* Subtle fallback ambient highlight (only when WebGL2 is unavailable) */
+.scene.fallback::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    55% 42% at 68% 48%,
+    rgba(255, 144, 87, 0.16),
+    rgba(74, 134, 255, 0.08) 45%,
+    transparent 76%
+  );
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Coordinated hero reveal: runs ONLY during Phase 08 ("revealing") of The Signal
+     so there is never a duplicate entrance after the 8-second intro ends. */
+  html[data-intro-state="revealing"] header nav a {
+    animation: signal-enter-soft 360ms var(--ease-out)
+      calc(var(--nav-i, 0) * 32ms) both;
+  }
+
+  html[data-intro-state="revealing"] header .barRight {
+    animation: signal-enter-soft 380ms var(--ease-out) 90ms both;
+  }
+
+  html[data-intro-state="revealing"] .hero .heroSweep::before {
+    animation: signal-sweep 680ms var(--ease-out) 0ms both;
+  }
+
+  html[data-intro-state="revealing"] .hero [data-intro="meta"] {
+    animation: signal-enter-soft 380ms var(--ease-out) 30ms both;
+  }
+
+  html[data-intro-state="revealing"] .hero [data-intro="role-line"] {
+    animation: signal-enter-soft 400ms var(--ease-out) 70ms both;
+  }
+
+  html[data-intro-state="revealing"] .hero [data-intro="name"] {
+    animation: signal-name 460ms var(--ease-out) 40ms both;
+  }
+
+  html[data-intro-state="revealing"] .hero .heroNameWrap::after {
+    animation: name-trace 620ms var(--ease-out) 120ms both;
+  }
+
+  html[data-intro-state="revealing"] .hero [data-intro="role-1"] {
+    animation: signal-enter-soft 340ms var(--ease-out) 110ms both;
+  }
+
+  html[data-intro-state="revealing"] .hero [data-intro="role-2"] {
+    animation: signal-enter-soft 340ms var(--ease-out) 170ms both;
+  }
+
+  html[data-intro-state="revealing"] .hero [data-intro="role-3"] {
+    animation: signal-enter-soft 340ms var(--ease-out) 230ms both;
+  }
+
+  html[data-intro-state="revealing"] .hero [data-intro="actions"] {
+    animation: signal-enter-soft 380ms var(--ease-out) 210ms both;
+  }
+
+  html[data-intro-state="revealing"] .hero [data-intro="base"] {
+    animation: signal-enter-soft 420ms var(--ease-out) 250ms both;
+  }
+
+  html:not(:has(:target)) .study [data-intro="study-top"] {
+    animation: signal-enter-soft 600ms var(--ease-out) 40ms both;
+  }
+
+  html:not(:has(:target)) .study [data-intro="study-panel"] {
+    animation: signal-enter-soft 680ms var(--ease-out) 140ms both;
+  }
+
+  #root[data-motion-active="true"] .status i {
+    animation: status-breathe 2.6s var(--ease-smooth) infinite;
+  }
+
+  #root[data-motion-active="true"] .scene.fallback::after {
+    animation: fallback-shimmer 7s var(--ease-smooth) infinite;
+  }
+
+  .send[data-pulse="true"] svg path {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: wave-bar 360ms var(--ease-out) calc(var(--i, 0) * 28ms) 1;
+  }
+}
+
+/* ============================================================
+   HEADER — ANIMATED ACTIVE UNDERLINE & COMPRESSION
+   ============================================================ */
+header.solid,
+body:has(.study) header,
+body:has(.retryNote) header,
+body:has(.heroBase) header:has([aria-current]) {
+  background: #060913ef;
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid #ffffff12;
+}
+
+header::after {
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+  transition: transform 90ms linear;
+}
+
+nav {
+  position: relative;
+}
+
+nav .navIndicator {
+  position: absolute;
+  bottom: -6px;
+  left: 0;
+  height: 2px;
+  width: 1px;
+  background: var(--accent);
+  box-shadow: 0 0 12px #ff905777;
+  transform-origin: left;
+  transform: translateX(var(--nav-x, 0px)) scaleX(var(--nav-w, 0));
+  opacity: var(--nav-o, 0);
+  pointer-events: none;
+  transition:
+    transform var(--motion-medium) var(--ease-out),
+    opacity var(--motion-fast) var(--ease-smooth);
+}
+
+/* Hide static pseudo underline when sliding indicator is active */
+nav[data-indicator="ready"] [aria-current]::after {
+  opacity: 0;
+}
+
+nav a:hover {
+  color: var(--accent);
+}
+
+/* Magnetic CTA response (fine pointer only) */
+[data-magnetic] {
+  translate: var(--mag-x, 0px) var(--mag-y, 0px);
+  transition:
+    translate var(--motion-fast) var(--ease-out),
+    color 0.24s,
+    background 0.3s,
+    transform 0.32s var(--ease-out),
+    border-color 0.32s;
+}
+
+/* ============================================================
+   COMMAND PALETTE (<dialog>)
+   ============================================================ */
+.cmdDialog {
+  box-shadow: 0 36px 100px #000b;
+  overflow: hidden;
+  padding: 22px 24px 24px;
+}
+
+.cmdDialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: dialog-in 260ms var(--ease-out) both;
+}
+
+.cmdDialog::backdrop {
+  transition:
+    opacity 240ms var(--ease-smooth),
+    backdrop-filter 240ms var(--ease-smooth);
+}
+
+.cmdTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.cmdHint {
+  font:
+    500 0.72rem / 1 "Courier New",
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #93a1be;
+}
+
+.cmdDialog .cmdClose {
+  margin-left: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.cmdDialog input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.cmdList {
+  overflow-y: auto;
+  margin-top: 6px;
+  max-height: 52svh;
+}
+
+.cmdList a,
+.cmdList .cmdActionBtn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0;
+  text-align: left;
+  color: white;
+  background: none;
+  font: inherit;
+  border: 0;
+  padding: 13px 12px;
+  border-radius: 10px;
+  border-bottom: 1px solid #ffffff16;
+  transition:
+    background var(--motion-fast) var(--ease-smooth),
+    color var(--motion-fast) var(--ease-smooth),
+    translate var(--motion-fast) var(--ease-out);
+}
+
+.cmdList a[data-selected="true"],
+.cmdList a:hover,
+.cmdList .cmdActionBtn[data-selected="true"],
+.cmdList .cmdActionBtn:hover {
+  background: #ffffff12;
+  color: var(--accent);
+  translate: 3px 0;
+}
+
+.cmdMeta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.74rem;
+  font-family: "Courier New", monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #9aa8c4;
+}
+
+.cmdMatch {
+  background: #ff905730;
+  color: #ffd0ad;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+.cmdEmpty {
+  margin: 22px 4px 10px;
+  font-size: 0.96rem;
+  color: #9aa8c4;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cmdDialog[open] .cmdList a,
+  .cmdDialog[open] .cmdList .cmdActionBtn {
+    animation: signal-enter-soft 280ms var(--ease-out)
+      calc(var(--cmd-i, 0) * 28ms) both;
+  }
+}
+
+/* ============================================================
+   SHARED REVEAL & MOTION REGIONS (JS-optional safety)
+   Content stays opacity:1 if JS fails, paused, or reduced motion
+   ============================================================ */
+#root[data-motion-active="true"]
+  [data-reveal][data-reveal-armed="true"]:not([data-entered="true"]) {
+  opacity: 0.35;
+  translate: 0 14px;
+}
+
+#root[data-motion-active="true"] [data-reveal][data-entered="true"] {
+  animation: signal-enter-soft var(--motion-slow) var(--ease-out)
+    calc(var(--reveal-order, 0) * 60ms) both;
+}
+
+#root[data-motion-active="true"] [data-reveal="mask"][data-entered="true"] {
+  animation: signal-mask-up 740ms var(--ease-out)
+    calc(var(--reveal-order, 0) * 70ms) both;
+}
+
+#root[data-motion-active="true"]
+  [data-reveal="funnel"][data-entered="true"]
+  .funnelRect {
+  animation: funnel-wipe 780ms var(--ease-out) calc(var(--funnel-i, 0) * 140ms)
+    both;
+}
+
+/* Region-gated ambient SVG flows */
+[data-motion-region] .flow {
+  animation-play-state: paused;
+}
+
+#root[data-motion-active="true"]
+  [data-motion-region][data-in-view="true"]
+  .flow {
+  animation-play-state: running;
+}
+
+#root[data-motion-active="false"] .flow {
+  animation-play-state: paused !important;
+}
+
+/* Cursor-responsive spotlight */
+[data-spotlight] {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-spotlight]::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  z-index: 0;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    var(--spot-color, rgba(128, 170, 255, 0.12)),
+    transparent 74%
+  );
+  transition: opacity var(--motion-medium) var(--ease-smooth);
+}
+
+[data-spotlight] > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: hover) and (pointer: fine) and (
+    prefers-reduced-motion: no-preference
+  ) {
+  [data-spotlight][data-hovering="true"]::before {
+    opacity: 1;
+  }
+
+  .pill svg,
+  .bottom a svg,
+  .extras a svg,
+  .next svg,
+  .retryNoteLink svg {
+    transition: translate var(--motion-medium) var(--ease-out);
+  }
+
+  .pill:hover svg,
+  .bottom a:hover svg,
+  .extras a:hover svg,
+  .next:hover svg,
+  .retryNoteLink:hover svg {
+    translate: 3px -2px;
+  }
+
+  .actions .pill.primary:hover svg {
+    translate: 0 3px;
+  }
+}
+
+/* ============================================================
+   RECOGNITION — TOP 10, COLLAGE, FUNNEL, BNY, EXTRAS
+   ============================================================ */
+.national .nationalCollage {
+  transform: translate3d(0, var(--py, 0px), 0);
+  will-change: transform;
+}
+
+.national h2 em {
+  display: inline-block;
+  background: linear-gradient(
+    100deg,
+    #ffac6f 0%,
+    #ffac6f 42%,
+    #ffe2c9 50%,
+    #ffac6f 58%,
+    #ffac6f 100%
+  );
+  background-size: 230% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+#root[data-motion-active="true"] .national [data-entered="true"] em {
+  animation: copper-glint 1.3s var(--ease-out) 260ms both;
+}
+
+@keyframes copper-glint {
+  from {
+    background-position: 110% 0;
+  }
+  to {
+    background-position: -10% 0;
+  }
+}
+
+.bny h3 {
+  position: relative;
+  display: inline-block;
+}
+
+.bny h3::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.06em;
+  height: 4px;
+  background: linear-gradient(90deg, #183f99, #ff9057);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+#root[data-motion-active="true"] .bny[data-entered="true"] h3::after {
+  animation: hairline-draw 820ms var(--ease-out) 280ms both;
+}
+
+.bny figure {
+  transition:
+    transform var(--motion-medium) var(--ease-out),
+    box-shadow var(--motion-medium) var(--ease-smooth);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bny figure:hover {
+    transform: rotate(0.6deg) translateY(-4px);
+    box-shadow: 0 26px 46px #0000001c;
+  }
+}
+
+.extras > * {
+  position: relative;
+  padding-top: 18px;
+}
+
+.extras > *::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: var(--line);
+  transform-origin: left;
+}
+
+#root[data-motion-active="true"] .extras [data-entered="true"]::before {
+  animation: hairline-draw 700ms var(--ease-out)
+    calc(var(--reveal-order, 0) * 90ms) both;
+}
+
+.extras a strong {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 6px;
+  transition: text-decoration-color var(--motion-fast) var(--ease-smooth);
+}
+
+.extras a:hover strong {
+  text-decoration-color: currentColor;
+}
+
+/* ============================================================
+   RESCUELOOP — SIGNATURE SCROLL STORY
+   "What if the acknowledgement never arrives?"
+   ============================================================ */
+.retryWalkthrough {
+  grid-column: 1 / -1;
+  position: relative;
+  margin-top: 28px;
+}
+
+.retryWalkTrack {
+  position: relative;
+  min-height: 175svh;
+}
+
+.retryWalkSticky {
+  position: sticky;
+  top: 94px;
+  border: 1px solid #a8ebca38;
+  border-radius: 20px;
+  padding: clamp(20px, 2.8vw, 38px);
+  background:
+    radial-gradient(ellipse at 90% 10%, #18444066, transparent 62%),
+    linear-gradient(155deg, #0b1624, #07101c);
+  box-shadow: 0 28px 80px #0006;
+  overflow: hidden;
+}
+
+.retryWalkHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.retryWalkHead h4 {
+  font-family: Archivo, Arial, sans-serif;
+  font-size: clamp(1.45rem, 2.4vw, 2.35rem);
+  letter-spacing: -0.04em;
+  margin-top: 8px;
+  color: #f4f7ff;
+}
+
+.skipWalk {
+  font-size: 0.82rem;
+  font-family: "Courier New", monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: #c8d6ee;
+  white-space: nowrap;
+}
+
+.skipWalk:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.retryWalkGrid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: clamp(18px, 3vw, 38px);
+  align-items: center;
+  margin-top: 22px;
+}
+
+.retryDiagram {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #060e1a;
+  border: 1px solid #ffffff1c;
+  border-radius: 14px;
+  padding: 8px;
+}
+
+.retryPacket {
+  transition:
+    transform 480ms var(--ease-out),
+    opacity 300ms var(--ease-smooth),
+    fill 260ms var(--ease-smooth);
+}
+
+.retryAckWarn {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+#root[data-motion-active="true"] .retryAckWarn[data-live="true"] {
+  animation: ack-pulse 1.4s var(--ease-smooth) infinite;
+}
+
+.retryStepList {
+  display: grid;
+  gap: 8px;
+}
+
+.retryStepBtn {
+  text-align: left;
+  padding: 12px 14px;
+  border: 1px solid #ffffff1c;
+  border-radius: 12px;
+  background: #0c1829;
+  transition:
+    border-color var(--motion-fast) var(--ease-smooth),
+    background var(--motion-fast) var(--ease-smooth),
+    translate var(--motion-fast) var(--ease-out);
+}
+
+.retryStepBtn strong {
+  display: block;
+  font-family: "Courier New", monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a8ebca;
+}
+
+.retryStepBtn span {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  color: #c8d5ec;
+}
+
+.retryStepBtn[aria-current="step"] {
+  border-color: var(--step-color, #a8ebca);
+  background: #132539;
+  translate: 4px 0;
+}
+
+.retryStepBtn[data-state="ack-lost"][aria-current="step"] strong {
+  color: var(--accent);
+}
+
+.retryWalkFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #ffffff1a;
+  font-size: 0.8rem;
+  font-family: "Courier New", monospace;
+  letter-spacing: 0.05em;
+  color: #b7c8e6;
+}
+
+.retryProgressRail {
+  flex: 1;
+  min-width: 120px;
+  height: 3px;
+  background: #ffffff1c;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.retryProgressRail i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #6db3ff, #a8ebca, var(--accent));
+  transform-origin: left;
+  transition: transform 220ms var(--ease-out);
+}
+
+@media (max-width: 960px), (prefers-reduced-motion: reduce) {
+  .retryWalkTrack {
+    min-height: 0;
+  }
+  .retryWalkSticky {
+    position: static;
+  }
+  .retryWalkGrid {
+    grid-template-columns: 1fr;
+  }
+  .retryStepBtn[aria-current="step"] {
+    translate: 0 0;
+  }
+}
+
+/* ============================================================
+   DEMOS — PER-PROJECT MOTION ENHANCEMENTS
+   ============================================================ */
+.vista .graph circle,
+.sigma .graph circle,
+.sigma .graph line {
+  transition:
+    fill 260ms var(--ease-smooth),
+    stroke 260ms var(--ease-smooth),
+    r 320ms var(--ease-out),
+    opacity 260ms var(--ease-smooth);
+}
+
+.vistaCode {
+  animation: panel-swap 240ms var(--ease-out) both;
+}
+
+.retryStepsRail {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  margin: 12px 0 14px;
+}
+
+.retryStepsRail i {
+  display: block;
+  height: 4px;
+  border-radius: 99px;
+  background: #ffffff1f;
+  transition: background 240ms var(--ease-smooth);
+}
+
+.retryStepsRail i[data-state="fail"] {
+  background: #ff7b57;
+}
+
+.retryStepsRail i[data-state="fallback"] {
+  background: #ffbe66;
+}
+
+.retryStepsRail i[data-state="done"] {
+  background: #71ffe1;
+}
+
+.chat > div.msgRow {
+  animation: msg-in 300ms var(--ease-spring) both;
+}
+
+.chat > div.msgRow[data-status="pending"] {
+  opacity: 0.72;
+}
+
+.chat > div.msgRow[data-status="rejected"] {
+  background: #5b2220;
+  color: #ffd7d0;
+  text-decoration: line-through;
+}
+
+.uploadBar {
+  height: 4px;
+  background: #ffffff1c;
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+.uploadBar i {
+  display: block;
+  height: 100%;
+  background: var(--tone);
+  transform-origin: left;
+  transition: transform 280ms var(--ease-out);
+}
+
+.eonMatch {
+  animation: panel-swap 240ms var(--ease-out) both;
+}
+
+.eonTerms {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.eonTerm {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #ffffff1e;
+  background: #080b1d99;
+  font-size: 0.8rem;
+  transition:
+    border-color 220ms var(--ease-smooth),
+    background 220ms var(--ease-smooth);
+}
+
+.eonTerm[data-best="true"] {
+  border-color: var(--tone);
+  background: #471c4566;
+}
+
+.eonTerm strong {
+  display: block;
+  font-size: 1.15rem;
+  color: var(--tone);
+  font-variant-numeric: tabular-nums;
+}
+
+.rescueStageRow {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.rescuePill {
+  font-size: 0.74rem;
+  font-family: "Courier New", monospace;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid #ffffff22;
+  color: #b7d2c6;
+}
+
+.rescuePill[data-kind="commit"] {
+  border-color: #72e5ae;
+  color: #a8ebca;
+}
+
+.rescuePill[data-kind="lost"] {
+  border-color: #ff8a5c;
+  color: #ffbe9d;
+}
+
+.rescuePill[data-kind="read"] {
+  border-color: #79b8ff;
+  color: #b9d9ff;
+}
+
+/* Green Pulse Community Energy Twin */
+.gpTwin {
+  margin: 10px 0 14px;
+  background: #08120c;
+  border: 1px solid #d2fa822e;
+  border-radius: 12px;
+  padding: 10px;
+}
+
+.gpStats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.gpStat {
+  background: #0b1911;
+  border: 1px solid #ffffff1a;
+  border-radius: 9px;
+  padding: 8px 10px;
+}
+
+.gpStat small {
+  font-size: 0.72rem;
+  font-family: "Courier New", monospace;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #adc5a2;
+}
+
+.gpStat strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 1.02rem;
+  color: var(--tone);
+  font-variant-numeric: tabular-nums;
+}
+
+.gpNote {
+  font-size: 0.82rem !important;
+  color: #c2d6bc !important;
+  margin-top: 12px !important;
+}
+
+@media (max-width: 560px) {
+  .gpStats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .eonTerms {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ============================================================
+   LAB, TOOLBOX, ABOUT, EXPERIENCE, CASE STUDIES, LIGHTBOX
+   ============================================================ */
+.meter i {
+  transition:
+    width 360ms var(--ease-out),
+    background 260ms var(--ease-smooth);
+}
+
+.meter[data-busy="true"] i {
+  background: #ff8252;
+}
+
+.meter[data-light="true"] i {
+  background: #5fead5;
+}
+
+.meterBadge {
+  font-size: 0.7rem;
+  font-family: "Courier New", monospace;
+  color: #ffd0ad;
+  margin-left: 6px;
+}
+
+.labTotals {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  font-family: "Courier New", monospace;
+  color: #b5cbe9;
+  margin-top: -18px;
+  margin-bottom: 18px;
+}
+
+.slots b {
+  transition:
+    background 260ms var(--ease-smooth),
+    border-color 260ms var(--ease-smooth),
+    transform 260ms var(--ease-out);
+  animation: msg-in 260ms var(--ease-spring) both;
+}
+
+.slots b[data-hit="true"] {
+  background: #145448;
+  border-color: #72e5ae;
+}
+
+.slots b[data-miss="true"] {
+  background: #274374;
+  border-color: #7ab8ff;
+}
+
+.circuit button {
+  transition:
+    transform 280ms var(--ease-out),
+    border-color 240ms var(--ease-smooth),
+    color 240ms var(--ease-smooth),
+    box-shadow 260ms var(--ease-smooth);
+}
+
+.circuitPacket {
+  transition:
+    cx 460ms var(--ease-out),
+    cy 460ms var(--ease-out),
+    opacity 240ms var(--ease-smooth);
+}
+
+.blueprint article {
+  animation: panel-swap 300ms var(--ease-out) both;
+}
+
+.traceBadge {
+  display: inline-block;
+  margin-left: 10px;
+  font-size: 0.74rem;
+  font-family: "Courier New", monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #72e5ae;
+}
+
+/* About split arch restrained depth */
+.profile h2 em {
+  position: relative;
+  display: inline-block;
+}
+
+.profile h2 em::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.06em;
+  height: 3px;
+  background: #a74a22;
+  transform-origin: left;
+  transform: scaleX(0);
+}
+
+#root[data-motion-active="true"] .profile [data-entered="true"] em::after {
+  animation: hairline-draw 780ms var(--ease-out) 300ms both;
+}
+
+.profile .aboutFrame.aboutSplit .aboutPane img {
+  transition: transform 520ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .profile .aboutFrame.aboutSplit .aboutPane:hover img {
+    transform: scale(1.03);
+  }
+}
+
+/* Progressive Experience timeline rail */
+.chronTimeline {
+  position: relative;
+  padding-left: 26px;
+}
+
+.chronTimeline::before,
+.chronTimeline::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 22px;
+  bottom: 22px;
+  width: 2px;
+}
+
+.chronTimeline::before {
+  background: #1519251f;
+}
+
+.chronTimeline::after {
+  background: linear-gradient(180deg, #204db2, #a74a22);
+  transform-origin: top;
+  transform: scaleY(var(--scroll-p, 1));
+}
+
+.chronTimeline article {
+  position: relative;
+}
+
+.chronTimeline article::before {
+  content: "";
+  position: absolute;
+  left: -26px;
+  top: 40px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2px solid #204db2;
+  transition:
+    background 280ms var(--ease-smooth),
+    border-color 280ms var(--ease-smooth),
+    transform 280ms var(--ease-out);
+}
+
+.chronTimeline article[data-entered="true"]::before {
+  background: #204db2;
+  border-color: #204db2;
+}
+
+@media (max-width: 760px) {
+  .chronTimeline {
+    padding-left: 20px;
+  }
+  .chronTimeline article::before {
+    left: -20px;
+    top: 34px;
+  }
+}
+
+/* Case study architecture tabs + progressive diagram */
+.stages button {
+  transition:
+    background 240ms var(--ease-smooth),
+    color 240ms var(--ease-smooth),
+    border-color 240ms var(--ease-smooth),
+    transform 240ms var(--ease-out);
+}
+
+.architecture article {
+  animation: panel-swap 280ms var(--ease-out) both;
+}
+
+.vistaNode {
+  transition:
+    border-color 260ms var(--ease-smooth),
+    transform 280ms var(--ease-out);
+}
+
+#root[data-motion-active="true"] .vistaDiagram[data-entered="true"] .vistaNode {
+  animation: signal-enter 520ms var(--ease-out) calc(var(--vn, 0) * 90ms) both;
+}
+
+#root[data-motion-active="true"]
+  .vistaDiagram[data-entered="true"]
+  .vistaArrow {
+  animation: signal-enter-soft 420ms var(--ease-out)
+    calc(var(--vn, 0) * 90ms + 45ms) both;
+}
+
+.scores meter {
+  transform-origin: left;
+}
+
+#root[data-motion-active="true"] .outcome[data-entered="true"] .scores meter {
+  animation: hairline-draw 780ms var(--ease-out) 160ms both;
+}
+
+/* Project Gallery Lightbox */
+.galleryBtn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  cursor: zoom-in;
+}
+
+.galleryBtn img {
+  border: 0 !important;
+  border-radius: 0 !important;
+  transition: transform 420ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .galleryBtn:hover img {
+    transform: scale(1.028);
+  }
+}
+
+.lightboxModal {
+  background: #070b15f5;
+  color: #f7f8ff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  width: min(94vw, 1180px);
+  max-height: 92svh;
+}
+
+.lightboxModal[open] {
+  animation: dialog-in 240ms var(--ease-out) both;
+}
+
+.lightboxModal::backdrop {
+  background: #02040be8;
+  backdrop-filter: blur(10px);
+}
+
+.lightboxImg {
+  display: block;
+  max-width: 100%;
+  max-height: 74svh;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 10px;
+}
+
+.lightboxFoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  font-size: 0.9rem;
+  color: #cfd8ed;
+}
+
+.lightboxNav {
+  display: flex;
+  gap: 8px;
+}
+
+.lightboxNav button {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+/* Footer closing resolution */
+#root[data-motion-active="true"] footer[data-entered="true"] .endMark {
+  animation: mark-resolve 1.1s var(--ease-out) 60ms both;
+}
+
+footer .actions a {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 2px;
+  transition:
+    background-size var(--motion-medium) var(--ease-out),
+    color 0.24s;
+}
+
+footer .actions a:hover {
+  background-size: 100% 2px;
+}
+
+.copyBtn[data-copied="true"] {
+  background: #145448;
+  border-color: #72e5ae;
+  color: #e9fff5;
+}
+
+/* Strict reduced-motion override */
+@media (prefers-reduced-motion: reduce) {
+  [data-intro],
+  [data-reveal],
+  [data-spotlight]::before,
+  .heroSweep::before,
+  .heroNameWrap::after,
+  .scene.fallback::after,
+  .cmdDialog,
+  .lightboxModal,
+  .retryPacket,
+  .retryAckWarn,
+  .msgRow,
+  .slots b,
+  .circuitPacket,
+  .blueprint article,
+  .architecture article {
+    animation: none !important;
+    transition: none !important;
+    translate: none !important;
+  }
+
+  .national .nationalCollage {
+    transform: none !important;
+  }
+
+  .chronTimeline::after {
+    transform: scaleY(1) !important;
+  }
+}

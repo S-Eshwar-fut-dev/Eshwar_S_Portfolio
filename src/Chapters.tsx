@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { Arrow } from "./App";
 import { inlineVideos } from "./data.mjs";
 import { InlineVideo } from "./Work";
@@ -6,20 +6,21 @@ import { InlineVideo } from "./Work";
 const videos = inlineVideos as Partial<
   Record<"finsmart" | "rescue", { src: string; poster: string; label: string }>
 >;
+
 export function Recognition() {
   return (
     <section id="recognition">
       <div className="national">
-        <div className="wrap">
-          <div className="eyebrow">
+        <div className="wrap" data-reveal="">
+          <div className="eyebrow" data-reveal="" data-reveal-order="0">
             India AI Impact Summit Buildathon · 2026
           </div>
-          <h2>
+          <h2 data-reveal="" data-reveal-order="1">
             National
             <br />
             <em>Top 10</em>
           </h2>
-          <p>
+          <p data-reveal="" data-reveal-order="2">
             I led the architecture and development of Vista Honeypot in Node.js
             and GPT-4o-mini—a stateful, four-phase conversational escalation
             engine with scam-intent classification, 5-category intelligence
@@ -27,26 +28,41 @@ export function Recognition() {
             deterministic JSON fallbacks to keep GUVI evaluation reports
             schema-compliant during API failures.
           </p>
-          <a className="pill" href="/work/vista/">
+          <a
+            className="pill"
+            href="/work/vista/"
+            data-reveal=""
+            data-reveal-order="3"
+          >
             Inside Vista <Arrow />
           </a>
         </div>
-        <div className="nationalCollage">
+        <div
+          className="nationalCollage"
+          data-parallax="shift"
+          data-parallax-range="12"
+        >
           <img
             className="collageFinalists"
             loading="lazy"
+            data-reveal="mask"
+            data-reveal-order="0"
             src="/gallery/buildathon-finalists.jpg"
             alt="India AI Impact Buildathon finalists shown on stage"
           />
           <img
             className="collageFlags"
             loading="lazy"
+            data-reveal="mask"
+            data-reveal-order="1"
             src="/gallery/summit-flags.jpg"
             alt="Eshwar standing in front of flags and the India AI Impact Summit 2026 sign"
           />
           <img
             className="collageTeam"
             loading="lazy"
+            data-reveal="mask"
+            data-reveal-order="2"
             src="/delhi.webp"
             alt="Our team outside Bharat Mandapam in New Delhi"
           />
@@ -55,7 +71,7 @@ export function Recognition() {
       <div className="paper">
         <div className="wrap pad">
           <div className="field">
-            <figure>
+            <figure data-reveal="mask">
               <img
                 loading="lazy"
                 src="/stage.webp"
@@ -67,7 +83,7 @@ export function Recognition() {
                 Our top 2% qualification for the grand finale.
               </figcaption>
             </figure>
-            <div>
+            <div data-reveal="">
               <h3>
                 From 15,000+ teams
                 <br />
@@ -79,9 +95,9 @@ export function Recognition() {
                 categories, deduplicate session data, and submit structured JSON
                 reports to the GUVI evaluation endpoint.
               </p>
-              <div className="funnel">
+              <div className="funnel" data-reveal="funnel">
                 {[150, 20, 10].map((n, i) => (
-                  <div key={n}>
+                  <div key={n} style={{ "--funnel-i": i } as CSSProperties}>
                     <svg
                       viewBox={`0 0 250 ${Math.ceil(n / 25) * 10}`}
                       aria-hidden="true"
@@ -102,6 +118,7 @@ export function Recognition() {
                         </pattern>
                       </defs>
                       <rect
+                        className="funnelRect"
                         width={Math.min(n, 25) * 10}
                         height={Math.ceil(n / 25) * 10}
                         fill={`url(#dots${n})`}
@@ -119,7 +136,7 @@ export function Recognition() {
               </small>
             </div>
           </div>
-          <div className="bny">
+          <div className="bny" data-reveal="">
             <div>
               <div className="eyebrow">
                 Shaastra · IIT Madras · January 3, 2026
@@ -134,7 +151,7 @@ export function Recognition() {
                 Second Runner-Up (Top 3) at Shaastra 2026, IIT Madras.
               </p>
             </div>
-            <figure>
+            <figure data-reveal="mask" data-reveal-order="1">
               <img
                 loading="lazy"
                 src="/madras.webp"
@@ -152,17 +169,17 @@ export function Recognition() {
             />
           )}
           <div className="extras">
-            <a href="/work/sigma/">
+            <a href="/work/sigma/" data-reveal="" data-reveal-order="0">
               <strong>
                 Visa AI Hackathon <Arrow />
               </strong>
               24-hour build · Sigma FraudShield 2.0
             </a>
-            <div>
+            <div data-reveal="" data-reveal-order="1">
               <strong>LeetCode Knight</strong>2000+ rating · 450+ problems
               solved
             </div>
-            <div>
+            <div data-reveal="" data-reveal-order="2">
               <strong>Global rank 5,942</strong>TCS CodeVita · 2025
             </div>
           </div>
@@ -171,6 +188,7 @@ export function Recognition() {
     </section>
   );
 }
+
 const layers = [
   {
     title: "Interface",
@@ -258,26 +276,45 @@ const layers = [
     ],
   },
 ];
+
+const packetPoints: Array<[number, number]> = [
+  [100, 40],
+  [300, 40],
+  [300, 160],
+  [100, 160],
+  [100, 280],
+  [300, 280],
+];
+
 function Toolbox() {
-  const [selected, choose] = useState(0),
-    [running, run] = useState(false);
+  const [selected, choose] = useState(0);
+  const [running, run] = useState(false);
+  const [traceDone, setTraceDone] = useState(false);
+
   useEffect(() => {
     if (!running) return;
     const timer = setTimeout(() => {
-      if (selected === 5) run(false);
-      else choose(selected + 1);
-    }, 1700);
+      if (selected === 5) {
+        run(false);
+        setTraceDone(true);
+      } else {
+        choose(selected + 1);
+      }
+    }, 1450);
     return () => clearTimeout(timer);
   }, [running, selected]);
+
   const layer = layers[selected];
+  const packet = selected < 6 ? packetPoints[selected] : null;
+
   return (
-    <section id="toolbox" className="wrap pad">
-      <h2>Under the hood</h2>
-      <p>
+    <section id="toolbox" className="wrap pad" data-motion-region="">
+      <h2 data-reveal="">Under the hood</h2>
+      <p data-reveal="" data-reveal-order="1">
         Follow a request across six layers, drawn from different projects.
         Select a layer to inspect the tools.
       </p>
-      <div className="blueprint">
+      <div className="blueprint" data-reveal="" data-reveal-order="2">
         <div className="circuit">
           <svg
             viewBox="0 0 400 320"
@@ -295,11 +332,31 @@ function Toolbox() {
               d="M100 40H300V160H100V280H300"
               stroke="#ff9857"
               fill="none"
-              strokeWidth="3"
+              strokeWidth="3.5"
               pathLength="5"
               strokeDasharray="5"
-              strokeDashoffset={5 - Math.min(5, selected)}
+              strokeDashoffset={selected < 6 ? 5 - Math.min(5, selected) : 5}
             />
+            {packet && (
+              <>
+                <circle
+                  className="circuitPacket"
+                  cx={packet[0]}
+                  cy={packet[1]}
+                  r="14"
+                  fill="#ff9857"
+                  opacity={running ? 0.38 : 0.22}
+                />
+                <circle
+                  className="circuitPacket"
+                  cx={packet[0]}
+                  cy={packet[1]}
+                  r="6"
+                  fill="#ffd2ae"
+                  opacity={1}
+                />
+              </>
+            )}
           </svg>
           {layers.slice(0, 6).map((l, i) => (
             <button
@@ -309,6 +366,7 @@ function Toolbox() {
               onClick={() => {
                 choose(i);
                 run(false);
+                setTraceDone(false);
               }}
             >
               <i />
@@ -321,7 +379,10 @@ function Toolbox() {
             type="button"
             className="pill primary"
             onClick={() => {
-              if (!running) choose(0);
+              if (!running) {
+                choose(0);
+                setTraceDone(false);
+              }
               run(!running);
             }}
           >
@@ -329,16 +390,25 @@ function Toolbox() {
           </button>
           <button
             type="button"
+            aria-pressed={selected === 6}
             onClick={() => {
               run(false);
+              setTraceDone(false);
               choose(6);
             }}
           >
             Algorithms
           </button>
         </div>
-        <article key={selected}>
-          <h3>{layer.title}</h3>
+        <article key={selected} data-spotlight="">
+          <h3>
+            {layer.title}
+            {traceDone && selected === 5 && (
+              <span className="traceBadge" role="status">
+                Trace complete
+              </span>
+            )}
+          </h3>
           <p>{layer.desc}</p>
           {layer.tools.map(([tool, where, why]) => (
             <div className="tool" key={tool}>
@@ -352,6 +422,7 @@ function Toolbox() {
     </section>
   );
 }
+
 const chronology = [
   [
     "2026",
@@ -396,18 +467,21 @@ const chronology = [
     "Class of ’27",
   ],
 ];
+
 export function Career() {
   return (
     <>
       <section id="about" className="paper pad">
         <div className="wrap profile">
-          <div className="eyebrow">About me · Chennai, India</div>
-          <h2>
+          <div className="eyebrow" data-reveal="">
+            About me · Chennai, India
+          </div>
+          <h2 data-reveal="" data-reveal-order="1">
             What happens
             <br />
             on the <em>retry?</em>
           </h2>
-          <figure>
+          <figure data-reveal="mask" data-reveal-order="1">
             <div className="aboutFrame aboutSplit">
               <div className="aboutPane">
                 <img
@@ -429,17 +503,17 @@ export function Career() {
             <figcaption>Off the clock · New Delhi</figcaption>
           </figure>
           <div>
-            <p>
+            <p data-reveal="" data-reveal-order="0">
               I’m Eshwar, a software engineering undergraduate at Chennai
               Institute of Technology, Class of 2027. I like problems that cross
               service boundaries.
             </p>
-            <p>
+            <p data-reveal="" data-reveal-order="1">
               In RescueLoop, a driver could get a second assignment because the
               first confirmation never arrived. That’s why I check what the
               carrier saved before retrying a request.
             </p>
-            <p>
+            <p data-reveal="" data-reveal-order="2">
               I used to open the batting in state-level cricket. These days I
               lead student teams, compete in C++ and experiment with how much
               useful context a voice assistant can keep on a local machine.
@@ -450,13 +524,17 @@ export function Career() {
       <Toolbox />
       <section id="journey" className="paper pad">
         <div className="wrap chron">
-          <h2>
+          <h2 data-reveal="">
             Experience
             <br />& education
           </h2>
-          <div>
-            {chronology.map(([date, role, text, metric]) => (
-              <article key={date}>
+          <div className="chronTimeline" data-parallax="progress">
+            {chronology.map(([date, role, text, metric], i) => (
+              <article
+                key={date}
+                data-reveal=""
+                data-reveal-order={String(Math.min(i, 3))}
+              >
                 <div className="eyebrow">{date}</div>
                 <h3>{role}</h3>
                 <p>{text}</p>
@@ -469,16 +547,33 @@ export function Career() {
     </>
   );
 }
-type Queue = { loads: number[]; turn: number };
-const initial = (): Queue => ({ loads: [0, 0, 0], turn: 0 });
-function distribute(q: Queue, least: boolean) {
+
+type Queue = {
+  loads: number[];
+  turn: number;
+  lastIdx: number;
+  lastSize: number;
+};
+const initial = (): Queue => ({
+  loads: [0, 0, 0],
+  turn: 0,
+  lastIdx: -1,
+  lastSize: 0,
+});
+function distribute(q: Queue, least: boolean): Queue {
   const loads = q.loads.map((n) => Math.max(0, n - 1));
   const index = least ? loads.indexOf(Math.min(...loads)) : q.turn % 3;
-  loads[index] += [8, 2, 3, 9, 2, 4][q.turn % 6];
-  return { loads, turn: q.turn + 1 };
+  const size = [8, 2, 3, 9, 2, 4][q.turn % 6];
+  loads[index] += size;
+  return { loads, turn: q.turn + 1, lastIdx: index, lastSize: size };
 }
+
 function Balance() {
   const [queues, change] = useState([initial(), initial()]);
+  const scale = Math.max(12, ...queues.flatMap((q) => q.loads));
+  const rrPeak = Math.max(...queues[0].loads);
+  const lwPeak = Math.max(...queues[1].loads);
+
   return (
     <>
       <p>
@@ -486,18 +581,26 @@ function Balance() {
         Compare round-robin with least outstanding work on the same uneven jobs.
       </p>
       <div className="machines">
-        {queues.map(({ loads }, j) => (
+        {queues.map((q, j) => (
           <div key={String(j)}>
-            <strong>{j ? "Least work" : "Round-robin"}</strong>
-            {loads.map((n, i) => (
-              <div className="meter" key={String(i)}>
+            <strong>
+              {j ? "Least work" : "Round-robin"}
+              {q.lastIdx >= 0 && (
+                <span className="meterBadge">
+                  {"ABC"[q.lastIdx]} +{q.lastSize}
+                </span>
+              )}
+            </strong>
+            {q.loads.map((n, i) => (
+              <div
+                className="meter"
+                key={String(i)}
+                data-busy={n >= 9 ? "true" : undefined}
+                data-light={n <= 3 && q.turn > 0 ? "true" : undefined}
+              >
                 <span>{"ABC"[i]}</span>
                 <div>
-                  <i
-                    style={{
-                      width: `${(100 * n) / Math.max(12, ...queues.flatMap((q) => q.loads))}%`,
-                    }}
-                  />
+                  <i style={{ width: `${(100 * n) / scale}%` }} />
                 </div>
                 {n}
               </div>
@@ -505,6 +608,12 @@ function Balance() {
           </div>
         ))}
       </div>
+      {queues[0].turn > 0 && (
+        <div className="labTotals">
+          <span>Round-robin peak: {rrPeak}</span>
+          <span>Least-work peak: {lwPeak}</span>
+        </div>
+      )}
       <div className="actions">
         <button
           type="button"
@@ -523,12 +632,15 @@ function Balance() {
     </>
   );
 }
+
 function Cache() {
   const [state, set] = useState({
     keys: [] as string[],
     hits: 0,
     requests: 0,
     last: "Waiting for a read",
+    lastKey: "",
+    lastHit: false,
   });
   return (
     <>
@@ -537,9 +649,19 @@ function Cache() {
         a hit. A fourth unique key evicts the least recently used entry.
       </p>
       <div className="slots">
-        {[0, 1, 2].map((i) => (
-          <b key={i}>{state.keys[i] || "–"}</b>
-        ))}
+        {[0, 1, 2].map((i) => {
+          const val = state.keys[i] || "–";
+          const fresh = i === 0 && val === state.lastKey && state.requests > 0;
+          return (
+            <b
+              key={`${i}-${val}-${fresh ? state.requests : "s"}`}
+              data-hit={fresh && state.lastHit ? "true" : undefined}
+              data-miss={fresh && !state.lastHit ? "true" : undefined}
+            >
+              {val}
+            </b>
+          );
+        })}
       </div>
       <output>
         {state.last} · {state.hits} hits / {state.requests} reads
@@ -560,6 +682,8 @@ function Cache() {
                   last: hit
                     ? `Hit · ${k}`
                     : `Miss · ${k}${s.keys.length === 3 ? ` evicted ${s.keys[2]}` : ""}`,
+                  lastKey: k,
+                  lastHit: hit,
                 };
               })
             }
@@ -570,7 +694,14 @@ function Cache() {
         <button
           type="button"
           onClick={() =>
-            set({ keys: [], hits: 0, requests: 0, last: "Waiting for a read" })
+            set({
+              keys: [],
+              hits: 0,
+              requests: 0,
+              last: "Waiting for a read",
+              lastKey: "",
+              lastHit: false,
+            })
           }
         >
           Reset
@@ -579,12 +710,13 @@ function Cache() {
     </>
   );
 }
+
 export function Lab() {
   const [cache, toggle] = useState(false);
   return (
-    <section id="lab" className="lab pad">
+    <section id="lab" className="lab pad" data-motion-region="">
       <div className="wrap">
-        <div>
+        <div data-reveal="">
           <div className="eyebrow">Local simulations</div>
           <h2>
             Engineering <br />
@@ -603,7 +735,9 @@ export function Lab() {
             ))}
           </div>
         </div>
-        <article>{cache ? <Cache /> : <Balance />}</article>
+        <article key={cache ? "cache" : "balance"} data-spotlight="">
+          {cache ? <Cache /> : <Balance />}
+        </article>
       </div>
     </section>
   );

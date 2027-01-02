@@ -7,7 +7,7 @@ export function RetryNote() {
   return (
     <section className="wrap study rescue retryNote">
       <a href="/work/rescue/">← RescueLoop case study</a>
-      <div className="retryHeader">
+      <div className="retryHeader" data-intro="study-top">
         <div className="tag">
           Engineering note · RescueLoop · {rescue?.stack}
         </div>
@@ -22,7 +22,7 @@ export function RetryNote() {
         </p>
       </div>
 
-      <div className="retrySection">
+      <div className="retrySection" data-reveal="">
         <h2>How RescueLoop handles the path</h2>
         <ol className="retrySteps">
           <li>
@@ -49,7 +49,7 @@ export function RetryNote() {
       </div>
 
       <div className="pair">
-        <article>
+        <article data-reveal="" data-reveal-order="0">
           <h2>The trade-off</h2>
           <p>
             Read-back verification avoids assuming a timeout means failure, but
@@ -57,7 +57,7 @@ export function RetryNote() {
             limit budget per key.
           </p>
         </article>
-        <article>
+        <article data-reveal="" data-reveal-order="1">
           <h2>What was measured</h2>
           <ul className="retryList">
             <li>
@@ -75,7 +75,7 @@ export function RetryNote() {
         </article>
       </div>
 
-      <div className="outcome">
+      <div className="outcome" data-reveal="">
         <h2>What I’d test next</h2>
         <p>
           Measure pending outbox age and rehearse longer carrier outages with
